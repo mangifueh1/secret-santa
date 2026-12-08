@@ -1,0 +1,44 @@
+/* Student dashboard styles. */
+
+.student-card h1,
+.student-card h2 {
+    color: var(--christmas-red);
+}
+
+.student-card .festive-message {
+    text-align: center;
+    font-weight: bold;
+}
+
+.student-card .gift {
+    text-align: center;
+    font-size: 64px;
+    margin: 10px 0;
+}
+
+.student-card #targetArea {
+    background: var(--soft-gray);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 18px 0;
+}
+
+.student-card #revealButton {
+    display: block;
+}
+
+.student-card .target-card {
+    display: none;
+    border: 3px solid var(--christmas-gold);
+    border-radius: 12px;
+    padding: 18px;
+    background: white;
+    color: var(--christmas-green);
+    font-size: 24px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.student-card .logout-button {
+    background: var(--christmas-green);
+}

@@ -1,0 +1,36 @@
+<!-- Signup page for new students. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | Secret Santa</title>
+    <link rel="stylesheet" href="../shared/base.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="card signup-card">
+        <h1>Create your account</h1>
+        <p>Join the class Secret Santa exchange. 🎄</p>
+
+        <form id="signupForm">
+            <label for="signupName">Name</label>
+            <input id="signupName" type="text" autocomplete="name">
+
+            <label for="signupMatricule">Matricule</label>
+            <input id="signupMatricule" type="text" autocomplete="off">
+
+            <label for="signupPin">4 digit PIN</label>
+            <input id="signupPin" type="password" maxlength="4" inputmode="numeric" autocomplete="new-password">
+
+            <button type="submit">Sign up</button>
+        </form>
+
+        <p id="signupMessage" class="message"></p>
+        <p><a class="button-link" href="../login/index.html">Go to Login</a></p>
+    </main>
+
+    <script src="../shared/fakedatabase.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

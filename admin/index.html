@@ -1,0 +1,37 @@
+<!-- Admin dashboard for approvals, pairings, and participant checking. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Secret Santa</title>
+    <link rel="stylesheet" href="../shared/base.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="card admin-card">
+        <h1>Admin Dashboard</h1>
+
+        <section>
+            <h2>Pending approvals</h2>
+            <div id="pendingList"></div>
+        </section>
+
+        <section>
+            <h2>Approved students</h2>
+            <div id="approvedList"></div>
+        </section>
+
+        <section>
+            <h2>Generate pairings</h2>
+            <button id="generatePairingsButton" type="button">Generate pairings</button>
+            <p id="pairingMessage" class="pairing-message"></p>
+        </section>
+
+        <button id="adminLogOutButton" class="logout-button" type="button">Log out</button>
+    </main>
+
+    <script src="../shared/fakedatabase.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

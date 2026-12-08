@@ -1,0 +1,27 @@
+/* Login page styles. */
+
+.login-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.login-card label {
+    font-weight: bold;
+}
+
+.login-card h1 {
+    color: var(--christmas-red);
+    text-align: center;
+    margin-top: 0;
+}
+
+.login-card .message {
+    min-height: 24px;
+    font-weight: bold;
+}
+
+.login-card .demo-reset {
+    text-align: center;
+    font-size: 14px;
+}

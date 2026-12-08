@@ -1,0 +1,21 @@
+/* Signup page styles. */
+
+.signup-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.signup-card label {
+    font-weight: bold;
+}
+
+.signup-card h1 {
+    color: var(--christmas-red);
+    margin-top: 0;
+}
+
+.signup-card .message {
+    min-height: 24px;
+    font-weight: bold;
+}

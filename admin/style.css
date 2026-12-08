@@ -1,0 +1,39 @@
+/* Admin dashboard styles. */
+
+.admin-card h1,
+.admin-card h2 {
+    color: var(--christmas-red);
+}
+
+.admin-card section {
+    border-top: 2px solid var(--soft-gray);
+    margin-top: 18px;
+    padding-top: 12px;
+}
+
+.admin-card .pending-row,
+.admin-card .approved-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-radius: 8px;
+    background: var(--soft-gray);
+    margin: 8px 0;
+    padding: 10px;
+}
+
+.admin-card .pending-row button {
+    width: auto;
+    min-height: 40px;
+    padding: 8px 12px;
+}
+
+.admin-card .pairing-message {
+    min-height: 24px;
+    font-weight: bold;
+}
+
+.admin-card .logout-button {
+    background: var(--christmas-green);
+}
