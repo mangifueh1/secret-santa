@@ -1,27 +1,69 @@
 /* Login page styles. */
 
-.login-card form {
+.login-card {
+    max-width: 420px;
+    text-align: center;
+}
+
+.login-heading {
+    margin-bottom: 24px;
+}
+
+.gift-icon {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 12px;
     display: flex;
-    flex-direction: column;
-    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f1df9b;
+    font-size: 38px;
 }
 
-.login-card label {
-    font-weight: bold;
-}
-
-.login-card h1 {
+.login-heading h1 {
+    margin: 0;
     color: var(--christmas-red);
-    text-align: center;
-    margin-top: 0;
 }
 
-.login-card .message {
-    min-height: 24px;
+.login-heading p {
+    margin: 8px 0 0;
+}
+
+form {
+    text-align: left;
+}
+
+label {
+    display: block;
+    margin: 14px 0 6px;
     font-weight: bold;
 }
 
-.login-card .demo-reset {
-    text-align: center;
+button {
+    margin-top: 20px;
+}
+
+.message {
+    min-height: 24px;
+    margin: 12px 0;
+    color: var(--christmas-red-dark);
+    font-weight: bold;
+}
+
+.signup-text {
+    margin: 14px 0 8px;
+}
+
+.button-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.demo-help {
+    margin: 18px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid #ddd6c5;
     font-size: 14px;
 }
