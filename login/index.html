@@ -1,4 +1,3 @@
-<!-- Login page for students and the class admin. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,21 +9,42 @@
 </head>
 <body>
     <main class="card login-card">
-        <h1>Secret Santa Login 🎁</h1>
+        <div class="login-heading">
+            <div class="gift-icon" aria-hidden="true">🎁</div>
+            <h1>Secret Santa</h1>
+            <p>Log in with your class details</p>
+        </div>
 
         <form id="loginForm">
             <label for="loginMatricule">Matricule</label>
-            <input id="loginMatricule" type="text" autocomplete="username">
+            <input
+                id="loginMatricule"
+                type="text"
+                placeholder="Example: SC25B899"
+                autocomplete="username"
+            >
 
-            <label for="loginPin">PIN</label>
-            <input id="loginPin" type="password" maxlength="4" inputmode="numeric" autocomplete="current-password">
+            <label for="loginPin">4 digit PIN</label>
+            <input
+                id="loginPin"
+                type="password"
+                placeholder="Enter 4 digits"
+                maxlength="4"
+                inputmode="numeric"
+                autocomplete="current-password"
+            >
 
             <button type="submit">Log in</button>
         </form>
 
-        <p id="loginMessage" class="message"></p>
-        <p><a href="../signup/index.html">Create an account</a></p>
-        <p class="demo-reset"><a id="resetDemoLink" href="#">Reset demo data</a></p>
+        <p id="loginMessage" class="message" role="alert"></p>
+
+        <p class="signup-text">New student?</p>
+        <a class="button-link" href="../signup/index.html">Create an account</a>
+
+        <p class="demo-help">
+            Demo admin: <strong>ADMIN001</strong> &nbsp; PIN: <strong>0000</strong>
+        </p>
     </main>
 
     <script src="../shared/fakedatabase.js"></script>
