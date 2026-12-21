@@ -1,36 +1,279 @@
-<!-- Signup page for new students. -->
+
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up | Secret Santa</title>
-    <link rel="stylesheet" href="../shared/base.css">
+
+    <title>Secret Santa Registration</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-    <main class="card signup-card">
-        <h1>Create your account</h1>
-        <p>Join the class Secret Santa exchange. 🎄</p>
+
+    <div class="container">
+
+        <!-- CHRISTMAS BANNER -->
+        <div class="banner">
+            <img src="../images/santa.png"
+                 alt="Christmas decoration">
+        </div>
+
+
+        <!-- PAGE HEADING -->
+        <header>
+
+            <p class="event-label">
+                🎄 2027 CSC LEVEL 300 GIFT EXCHANGE
+            </p>
+
+            <h1>Join Secret Santa</h1>
+
+            <p class="intro">
+                Complete the three sections below to register
+                for the class gift swap.
+            </p>
+
+        </header>
+
 
         <form id="signupForm">
-            <label for="signupName">Name</label>
-            <input id="signupName" type="text" autocomplete="name">
 
-            <label for="signupMatricule">Matricule</label>
-            <input id="signupMatricule" type="text" autocomplete="off">
+            <!-- PERSONAL INFORMATION -->
+            <section class="form-section">
 
-            <label for="signupPin">4 digit PIN</label>
-            <input id="signupPin" type="password" maxlength="4" inputmode="numeric" autocomplete="new-password">
+                <h2 class="personal-title">
+                    👤 Personal Info
+                </h2>
 
-            <button type="submit">Sign up</button>
+                <div class="form-group">
+
+                    <label for="fullName">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="fullName"
+                        placeholder="Clara Vance"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="matricule">Matricule</label>
+
+                    <input
+                        type="text"
+                        id="matricule"
+                        placeholder="FE22A001"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="clara.vance@campus.edu"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="gender">Gender</label>
+
+                    <select id="gender" required>
+
+                        <option value="">Select gender</option>
+
+                        <option value="Male">Male</option>
+
+                        <option value="Female">Female</option>
+
+                        <option value="Prefer not to say">
+                            Prefer not to say
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- ACCOUNT SECURITY -->
+            <section class="form-section">
+
+                <h2 class="security-title">
+                    🔒 Account Security
+                </h2>
+
+
+                <div class="form-group">
+
+                    <label for="pin">4-Digit PIN</label>
+
+                    <div class="pin-box">
+
+                        <input
+                            type="password"
+                            id="pin"
+                            placeholder="Enter 4-digit PIN"
+                            maxlength="4"
+                            inputmode="numeric"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="show-pin"
+                            data-target="pin"
+                        >
+                            👁
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="confirmPin">
+                        PIN Confirmation
+                    </label>
+
+                    <div class="pin-box">
+
+                        <input
+                            type="password"
+                            id="confirmPin"
+                            placeholder="Confirm your PIN"
+                            maxlength="4"
+                            inputmode="numeric"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="show-pin"
+                            data-target="confirmPin"
+                        >
+                            👁
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- GIFT PREFERENCES -->
+            <section class="form-section">
+
+                <h2 class="gift-title">
+                    🎁 Gift Preference
+                </h2>
+
+                <p class="note">
+                    These three gift preferences are suggestions
+                    to help your Secret Santa choose a gift you may like.
+                </p>
+
+
+                <div class="form-group">
+
+                    <label for="gift1">
+                        Gift Preference 1
+                    </label>
+
+                    <input
+                        type="text"
+                        id="gift1"
+                        placeholder="Wireless mouse or desk mat"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="gift2">
+                        Gift Preference 2
+                    </label>
+
+                    <input
+                        type="text"
+                        id="gift2"
+                        placeholder="Insulated coffee mug"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="gift3">
+                        Gift Preference 3
+                    </label>
+
+                    <input
+                        type="text"
+                        id="gift3"
+                        placeholder="Dark chocolate or hoodie"
+                        required
+                    >
+
+                </div>
+
+            </section>
+
+
+
+            <!-- CREATE ACCOUNT BUTTON -->
+            <button type="submit" class="create-button">
+
+                🎁 CREATE ACCOUNT
+
+            </button>
+
         </form>
 
-        <p id="signupMessage" class="message"></p>
-        <p><a class="button-link" href="../login/index.html">Go to Login</a></p>
-    </main>
 
-    <script src="../shared/fakedatabase.js"></script>
+
+        <!-- LOGIN SECTION -->
+        <footer>
+
+            <p>Already have an account?</p>
+
+            <a href="#">LOGIN</a>
+
+        </footer>
+
+    </div>
+
+
+    <!-- JAVASCRIPT FILE -->
     <script src="script.js"></script>
+
 </body>
 </html>
