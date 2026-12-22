@@ -1,41 +1,83 @@
-// Signup page behavior.
 
-// This block remembers the signup form and message area.
+
+// GET THE REGISTRATION FORM
+
 const signupForm = document.getElementById("signupForm");
-const signupName = document.getElementById("signupName");
-const signupMatricule = document.getElementById("signupMatricule");
-const signupPin = document.getElementById("signupPin");
-const signupMessage = document.getElementById("signupMessage");
 
-// This block handles a submitted signup form.
-signupForm.addEventListener("submit", function (event) {
+
+// GET ALL THE EYE BUTTONS
+
+const showButtons = document.querySelectorAll(".show-pin");
+
+
+// SHOW OR HIDE PIN
+
+showButtons.forEach(function(button) {
+
+    button.addEventListener("click", function() {
+
+        // Get the input connected to the button
+        const inputId = button.getAttribute("data-target");
+
+        const pinInput = document.getElementById(inputId);
+
+
+        // Change password to text or text to password
+
+        if (pinInput.type === "password") {
+
+            pinInput.type = "text";
+
+        } else {
+
+            pinInput.type = "password";
+
+        }
+
+    });
+
+});
+
+
+// CHECK REGISTRATION FORM
+
+signupForm.addEventListener("submit", function(event) {
+
+    // Prevent the page from refreshing
     event.preventDefault();
 
-    // This block reads and cleans the values entered by the student.
-    const enteredName = signupName.value;
-    const enteredMatricule = signupMatricule.value.toUpperCase().replace(/ /g, "");
-    const enteredPin = signupPin.value;
 
-    // This block checks that all fields contain useful values.
-    if (enteredName === "" || enteredMatricule === "" || enteredPin === "") {
-        signupMessage.textContent = "Please fill in every field.";
+    // Get the PIN values
+
+    const pin = document.getElementById("pin").value;
+
+    const confirmPin = document.getElementById("confirmPin").value;
+
+
+    // Check that PIN contains exactly 4 digits
+
+    if (!/^\d{4}$/.test(pin)) {
+
+        alert("Your PIN must contain exactly 4 digits.");
+
         return;
+
     }
 
-    // This block requires exactly four numeric PIN digits.
-    if (enteredPin.length !== 4 || isNaN(enteredPin)) {
-        signupMessage.textContent = "Please enter exactly 4 digits for your PIN.";
+
+    // Check if both PINs match
+
+    if (pin !== confirmPin) {
+
+        alert("Your PINs do not match!");
+
         return;
+
     }
 
-    // This block checks for a duplicate matricule.
-    const existingUser = findUserByMatricule(enteredMatricule);
-    if (existingUser !== null) {
-        signupMessage.textContent = "That matricule already has an account.";
-        return;
-    }
 
-    // This block creates the account and tells the student what happens next.
-    addUser(enteredName, enteredMatricule, enteredPin);
-    signupMessage.textContent = "Your account is waiting for admin approval.";
+    // Display success message
+
+    alert("Registration completed successfully! 🎄");
+
 });
