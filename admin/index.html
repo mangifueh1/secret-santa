@@ -1,4 +1,3 @@
-<!-- Admin dashboard for approvals, pairings, and participant checking. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,29 +8,157 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <main class="card admin-card">
-        <h1>Admin Dashboard</h1>
+    <div class="app-shell">
+        <header class="festive-header">
+            <div class="festive-art">
+                <img src="../shared/assets/banner.jpg" alt="Secret Santa holiday banner">
+            </div>
+            <div class="topbar">
+                <div class="brand">
+                    <span class="gift-icon" aria-hidden="true">🎁</span>
+                    <span>Secret Santa</span>
+                </div>
+                <button id="adminLogOutButton" class="logout-button" type="button">↪ <span>Log out</span></button>
+            </div>
+        </header>
 
-        <section>
-            <h2>Pending approvals</h2>
-            <div id="pendingList"></div>
-        </section>
+        <main class="dashboard">
+            <section class="welcome-section">
+                <span class="eyebrow">2027 CSC Level 300 Gift Exchange</span>
+                <h1>Admin Dashboard</h1>
+                <p>Welcome, <strong id="adminName">Administrator</strong>. Manage registrations, approvals, and pairings.</p>
+            </section>
 
-        <section>
-            <h2>Approved students</h2>
-            <div id="approvedList"></div>
-        </section>
+            <section class="summary-card" aria-label="Student registration summary">
+                <header class="summary-heading">
+                    <div class="heading-title">
+                        <span class="heading-icon" aria-hidden="true">👥</span>
+                        <h2>Students</h2>
+                    </div>
+                </header>
+                <div class="summary-breakdown">
+                    <div class="summary-item">
+                        <strong id="registeredCount" class="summary-value">0</strong>
+                        <span class="small-label">Registered</span>
+                    </div>
+                    <div class="summary-item">
+                        <strong id="approvedCount" class="summary-value">0</strong>
+                        <span class="small-label">Approved</span>
+                    </div>
+                    <div class="summary-item">
+                        <strong id="pendingCount" class="summary-value">0</strong>
+                        <span class="small-label">Pending</span>
+                    </div>
+                </div>
+            </section>
 
-        <section>
-            <h2>Generate pairings</h2>
-            <button id="generatePairingsButton" type="button">Generate pairings</button>
-            <p id="pairingMessage" class="pairing-message"></p>
-        </section>
+            <article class="card registration-card">
+                <header class="card-heading">
+                    <div class="heading-title">
+                        <span class="heading-icon" aria-hidden="true">◷</span>
+                        <h2>Registration</h2>
+                    </div>
+                    <span id="registrationBadge" class="pill pill-green">Open</span>
+                </header>
+                <p id="registrationDescription" class="card-copy"></p>
+                <div class="registration-control">
+                    <span>
+                        <strong id="registrationState">Registration is open</strong>
+                        <small id="registrationHelp">Students can create an account while registration is open.</small>
+                    </span>
+                    <button id="registrationToggle" class="switch-button" type="button"
+                        role="switch" aria-checked="true" aria-label="Close student registration">
+                        <span></span>
+                    </button>
+                </div>
+            </article>
 
-        <button id="adminLogOutButton" class="logout-button" type="button">Log out</button>
-    </main>
+            <article class="card approvals-card">
+                <header class="card-heading">
+                    <div class="heading-title">
+                        <span class="heading-icon" aria-hidden="true">✓</span>
+                        <h2>Students</h2>
+                    </div>
+                    <span id="pendingBadge" class="pill pill-gold">0 pending</span>
+                </header>
+                <div class="student-tabs" role="tablist" aria-label="Student lists">
+                    <button id="pendingTab" class="student-tab active" type="button" role="tab"
+                        aria-selected="true" aria-controls="pendingPanel">
+                        Student approvals
+                    </button>
+                    <button id="approvedTab" class="student-tab" type="button" role="tab"
+                        aria-selected="false" aria-controls="approvedPanel" tabindex="-1">
+                        Approved students <span id="approvedSummaryCount">(0)</span>
+                    </button>
+                </div>
+                <div class="student-panels-viewport">
+                    <div id="studentPanels" class="student-panels" aria-live="polite">
+                        <section id="pendingPanel" class="student-panel" role="tabpanel"
+                            aria-labelledby="pendingTab">
+                            <div id="pendingList" class="student-list"></div>
+                            <div id="pendingPagination" class="pagination" hidden>
+                                <button id="previousPendingPage" class="page-button" type="button"
+                                    aria-label="Previous pending approvals page">Previous</button>
+                                <span id="pendingPageStatus" class="page-status" aria-live="polite"></span>
+                                <button id="nextPendingPage" class="page-button" type="button"
+                                    aria-label="Next pending approvals page">Next</button>
+                            </div>
+                        </section>
+                        <section id="approvedPanel" class="student-panel" role="tabpanel"
+                            aria-labelledby="approvedTab" aria-hidden="true" inert>
+                            <div id="approvedList" class="student-list"></div>
+                            <div id="approvedPagination" class="pagination" hidden>
+                                <button id="previousApprovedPage" class="page-button" type="button"
+                                    aria-label="Previous approved students page">Previous</button>
+                                <span id="approvedPageStatus" class="page-status" aria-live="polite"></span>
+                                <button id="nextApprovedPage" class="page-button" type="button"
+                                    aria-label="Next approved students page">Next</button>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </article>
 
-    <script src="../shared/fakedatabase.js"></script>
-    <script src="script.js"></script>
+            <article class="card secret-card">
+                <header class="card-heading">
+                    <div class="heading-title">
+                        <span class="heading-icon">🎁</span>
+                        <h2>Generate pairings</h2>
+                    </div>
+                </header>
+                <div class="pairing-totals">
+                    <div>
+                        <strong id="unpairedCount">0</strong>
+                        <span>awaiting pairing</span>
+                    </div>
+                    <div>
+                        <strong id="pairedCount">0</strong>
+                        <span>already paired</span>
+                    </div>
+                </div>
+                <p id="pairingStatus" class="pairing-status" aria-live="polite"></p>
+                <button id="generatePairingsButton" class="primary-button" type="button">
+                    Generate pairings
+                </button>
+                <p id="pairingMessage" class="message" aria-live="polite"></p>
+            </article>
+        </main>
+    </div>
+
+    <dialog id="actionDialog" class="confirmation-dialog" aria-labelledby="dialogTitle">
+        <div class="dialog-content">
+            <span class="dialog-icon" aria-hidden="true">!</span>
+            <div>
+                <h2 id="dialogTitle"></h2>
+                <p id="dialogMessage"></p>
+            </div>
+        </div>
+        <div class="dialog-actions">
+            <button id="cancelDialogButton" class="secondary-button" type="button">Cancel</button>
+            <button id="confirmDialogButton" class="primary-button" type="button"></button>
+        </div>
+    </dialog>
+
+    <script type="module" src="script.js"></script>
 </body>
 </html>

@@ -1,52 +1,103 @@
-// Login page behavior.
+import {
+    authenticateUser,
+    findUserByMatricule,
+    getLoggedInUser,
+    logOut
+} from "../database/firebase-database.js";
 
-// This block remembers the login form and message area.
 const loginForm = document.getElementById("loginForm");
 const loginMatricule = document.getElementById("loginMatricule");
 const loginPin = document.getElementById("loginPin");
 const loginMessage = document.getElementById("loginMessage");
+const toggleLoginPin = document.getElementById("toggleLoginPin");
+const loginEyeIcon = document.getElementById("loginEyeIcon");
+const pendingApprovalCard = document.getElementById("pendingApprovalCard");
+let pendingMatricule = "";
+let approvalCheckTimer = null;
 
-// This block handles a submitted login form.
-loginForm.addEventListener("submit", function (event) {
-    event.preventDefault();
+function stopApprovalWatch() {
+    if (approvalCheckTimer !== null) {
+        window.clearInterval(approvalCheckTimer);
+        approvalCheckTimer = null;
+    }
+}
 
-    // This block reads and cleans the values entered by the user.
-    const enteredMatricule = loginMatricule.value.toUpperCase().replace(/ /g, "");
-    const enteredPin = loginPin.value;
-
-    // This block checks that both fields contain values.
-    if (enteredMatricule === "" || enteredPin === "") {
-        loginMessage.textContent = "Please enter your matricule and PIN.";
+async function checkPendingApproval() {
+    if (!pendingMatricule) {
         return;
     }
+    try {
+        const user = await findUserByMatricule(pendingMatricule);
+        if (user && user.approved) {
+            stopApprovalWatch();
+            pendingMatricule = "";
+            window.location.href = "../dashboard/index.html";
+        }
+    } catch (error) {
+        console.error("Could not check student approval.", error);
+        loginMessage.textContent = "Could not check approval status. Please refresh and try again.";
+        stopApprovalWatch();
+    }
+}
 
-    // This block requires exactly four numeric PIN digits.
-    if (enteredPin.length !== 4 || isNaN(enteredPin)) {
+toggleLoginPin.addEventListener("click", function () {
+    const showPin = loginPin.type === "password";
+    loginPin.type = showPin ? "text" : "password";
+    loginEyeIcon.textContent = showPin ? "visibility_off" : "visibility";
+    toggleLoginPin.setAttribute("aria-label", showPin ? "Hide PIN" : "Show PIN");
+});
+
+loginForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    stopApprovalWatch();
+    pendingMatricule = "";
+    pendingApprovalCard.hidden = true;
+    loginMessage.textContent = "";
+
+    const matricule = loginMatricule.value.trim().toUpperCase().replace(/\s/g, "");
+    const pin = loginPin.value;
+    if (!/^\d{4}$/.test(pin)) {
         loginMessage.textContent = "Please enter exactly 4 digits for your PIN.";
         return;
     }
 
-    // This block finds the matricule in the fake database.
-    const foundUser = findUserByMatricule(enteredMatricule);
+    try {
+        await logOut();
+        const result = await authenticateUser(matricule, pin);
+        if (!result.success) {
+            if (result.reason === "pending-approval") {
+                pendingMatricule = matricule;
+                pendingApprovalCard.hidden = false;
+                await checkPendingApproval();
+                if (pendingMatricule) {
+                    approvalCheckTimer = window.setInterval(checkPendingApproval, 3000);
+                }
+            } else {
+                loginMessage.textContent = "Incorrect matricule or PIN.";
+            }
+            return;
+        }
 
-    // This block stops the login when no account or PIN is correct.
-    if (foundUser === null || foundUser.pin !== enteredPin) {
-        loginMessage.textContent = "Incorrect matricule or PIN.";
-        return;
+        window.location.href = result.user.isAdmin
+            ? "../admin/index.html"
+            : "../dashboard/index.html";
+    } catch (error) {
+        console.error("Login failed.", error);
+        loginMessage.textContent =
+            "Login could not be completed. Check your connection and Firebase setup, then try again.";
     }
+});
 
-    // This block checks approval for a normal student account.
-    if (foundUser.isAdmin === false && foundUser.approved === false) {
-        loginMessage.textContent = "Your account is waiting for admin approval.";
-        return;
-    }
-
-    // This block saves the login and opens the correct page.
-    setLoggedInMatricule(foundUser.matricule);
-
-    if (foundUser.isAdmin === true) {
+getLoggedInUser().then(function (user) {
+    if (user && user.isAdmin) {
         window.location.href = "../admin/index.html";
-    } else {
+    } else if (user && user.approved) {
         window.location.href = "../dashboard/index.html";
+    } else if (user) {
+        pendingMatricule = user.matricule;
+        pendingApprovalCard.hidden = false;
+        approvalCheckTimer = window.setInterval(checkPendingApproval, 3000);
     }
+}).catch(function (error) {
+    console.error("Could not restore the signed-in user.", error);
 });

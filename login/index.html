@@ -1,53 +1,419 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | Secret Santa</title>
-    <link rel="stylesheet" href="../shared/base.css">
-    <link rel="stylesheet" href="style.css">
+    <title>Secret Santa — Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+        rel="stylesheet">
+    <style>
+        :root {
+            --red: #991B1B;
+            --deep-red: #B91C1C;
+            --pine: #14532D;
+            --gold: #D4AF37;
+            --cream: #FFFBF5;
+            --warm: #F9EBD9;
+            --ink: #1C1917;
+            --muted: #44403C;
+            --outline: #78716C;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--cream);
+            color: var(--ink);
+            font-family: "EB Garamond", Georgia, serif;
+        }
+
+        .page {
+            min-height: 884px;
+            background: var(--cream);
+        }
+
+        .banner {
+            width: 100%;
+            height: 128px;
+            overflow: hidden;
+            background: var(--pine);
+            border-bottom: 2px solid var(--gold);
+        }
+
+        .banner-inner {
+            max-width: 448px;
+            height: 100%;
+            margin: 0 auto;
+        }
+
+        .banner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        main {
+            width: 100%;
+            max-width: 448px;
+            margin: 0 auto;
+            padding: 24px 20px 40px;
+        }
+
+        .heading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 4px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border: 1px solid var(--gold);
+            border-radius: 9999px;
+            background: #FEF3C7;
+            color: #78350F;
+            padding: 4px 16px;
+            font-family: "Newsreader", Georgia, serif;
+            font-size: 12px;
+            line-height: 16px;
+            letter-spacing: .6px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .material-symbols-outlined {
+            font-family: "Material Symbols Outlined";
+            font-weight: normal;
+            font-style: normal;
+            display: inline-block;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: normal;
+            white-space: nowrap;
+            direction: ltr;
+        }
+
+        .badge .material-symbols-outlined {
+            color: var(--red);
+            font-size: 14px;
+        }
+
+        h1 {
+            margin: 4px 0 0;
+            color: var(--red);
+            font-family: "Newsreader", Georgia, serif;
+            font-size: 32px;
+            line-height: 38px;
+            letter-spacing: -.25px;
+            font-weight: 400;
+        }
+
+        .subtitle {
+            margin: 0;
+            max-width: 65ch;
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 24px;
+        }
+
+        .card {
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 24px;
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            background: #FFFFFF;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 100%;
+        }
+
+        label,
+        .field-label {
+            color: var(--pine);
+            font-family: "Newsreader", Georgia, serif;
+            font-size: 14px;
+            line-height: 20px;
+            letter-spacing: .8px;
+            font-weight: 600;
+        }
+
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 12px;
+            color: var(--pine);
+            font-size: 18px;
+            pointer-events: none;
+        }
+
+        input {
+            width: 100%;
+            border: 1px solid var(--outline);
+            border-radius: 4px;
+            background: #FFFFFF;
+            color: var(--ink);
+            padding: 12px 48px 12px 40px;
+            font-family: "EB Garamond", Georgia, serif;
+            font-size: 16px;
+            line-height: 24px;
+            outline: none;
+        }
+
+        input::placeholder {
+            color: rgba(68, 64, 60, .6);
+        }
+
+        input:focus {
+            border-color: var(--red);
+            box-shadow: 0 0 0 1px var(--red);
+        }
+
+        #loginPin {
+            letter-spacing: .25em;
+            padding-right: 48px;
+        }
+
+        .form-message {
+            min-height: 20px;
+            margin: 0;
+            color: var(--red);
+            font-size: 14px;
+            line-height: 20px;
+        }
+
+        .approval-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 16px;
+            border: 1px solid var(--gold);
+            border-radius: 6px;
+            background: #FEF3C7;
+            color: var(--ink);
+        }
+
+        .approval-card svg {
+            flex: 0 0 28px;
+            width: 28px;
+            height: 28px;
+            color: var(--pine);
+        }
+
+        .approval-card h2 {
+            margin: 0 0 4px;
+            color: var(--pine);
+            font-family: "Newsreader", Georgia, serif;
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .approval-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 21px;
+        }
+
+        .toggle {
+            position: absolute;
+            right: 8px;
+            width: 36px;
+            height: 36px;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .toggle .material-symbols-outlined {
+            font-size: 18px;
+        }
+
+        .primary,
+        .secondary {
+            width: 100%;
+            min-height: 48px;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 24px;
+            font-family: "Newsreader", Georgia, serif;
+            font-size: 14px;
+            line-height: 20px;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .primary {
+            margin-top: 4px;
+            border: 1px solid var(--gold);
+            background: var(--red);
+            color: #FFFFFF;
+        }
+
+        .primary:hover {
+            background: var(--deep-red);
+        }
+
+        .secondary {
+            border: 1px solid var(--gold);
+            background: var(--pine);
+            color: #FFFFFF;
+        }
+
+        .secondary:hover {
+            background: #14532D;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-top: 4px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 20px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            height: 1px;
+            flex: 1;
+            background: #D6C5B3;
+        }
+
+        @media (max-width: 480px) {
+            main {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .banner {
+                height: 96px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-    <main class="card login-card">
-        <div class="login-heading">
-            <div class="gift-icon" aria-hidden="true">🎁</div>
-            <h1>Secret Santa</h1>
-            <p>Log in with your class details</p>
-        </div>
+    <div class="page">
+        <header class="banner">
+            <div class="banner-inner">
+                <img src="../shared/assets/banner.jpg"
+                    alt="Secret Santa holiday banner">
+            </div>
+        </header>
 
-        <form id="loginForm">
-            <label for="loginMatricule">Matricule</label>
-            <input
-                id="loginMatricule"
-                type="text"
-                placeholder="Example: SC25B899"
-                autocomplete="username"
-            >
+        <main>
+            <section class="heading">
+                <span class="badge">
+                    <span class="material-symbols-outlined" aria-hidden="true">park</span>
+                    2027 CSC Level 300 Gift Exchange
+                </span>
+                <h1>Secret Santa</h1>
+                <p class="subtitle">Enter your matricule and 4-digit PIN to sign in.</p>
+            </section>
 
-            <label for="loginPin">4 digit PIN</label>
-            <input
-                id="loginPin"
-                type="password"
-                placeholder="Enter 4 digits"
-                maxlength="4"
-                inputmode="numeric"
-                autocomplete="current-password"
-            >
+            <article class="card">
+                <form id="loginForm">
+                    <label class="field" for="loginMatricule">
+                        <span>Matricule</span>
+                        <span class="input-wrap">
+                            <span aria-hidden="true" class="material-symbols-outlined input-icon">badge</span>
+                            <input id="loginMatricule" type="text" placeholder="SC25B899" autocomplete="username"
+                                required>
+                        </span>
+                    </label>
 
-            <button type="submit">Log in</button>
-        </form>
+                    <div class="field">
+                        <label for="loginPin">4-Digit PIN</label>
+                        <div class="input-wrap">
+                            <span aria-hidden="true" class="material-symbols-outlined input-icon">pin</span>
+                            <input id="loginPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}"
+                                placeholder="••••" autocomplete="current-password" required>
+                            <button type="button" id="toggleLoginPin" class="toggle" aria-label="Show PIN">
+                                <span class="material-symbols-outlined" id="loginEyeIcon">visibility</span>
+                            </button>
+                        </div>
+                    </div>
 
-        <p id="loginMessage" class="message" role="alert"></p>
+                    <button type="submit" class="primary">Login</button>
+                    <p id="loginMessage" class="form-message" role="status" aria-live="polite"></p>
+                </form>
 
-        <p class="signup-text">New student?</p>
-        <a class="button-link" href="../signup/index.html">Create an account</a>
+                <section id="pendingApprovalCard" class="approval-card" role="status" aria-live="polite" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"></circle>
+                        <path d="M12 7v5l3.2 2" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                    <div>
+                        <h2>Waiting for admin approval</h2>
+                        <p>Your account is registered. This page will take you to your dashboard as soon as the admin approves you.</p>
+                    </div>
+                </section>
 
-        <p class="demo-help">
-            Demo admin: <strong>ADMIN001</strong> &nbsp; PIN: <strong>0000</strong>
-        </p>
-    </main>
+                <div class="divider">Don’t have an account?</div>
+                <a href="../signup/index.html" class="secondary">
+                    <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+                    Sign Up
+                </a>
+            </article>
+        </main>
+    </div>
 
-    <script src="../shared/fakedatabase.js"></script>
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
 </body>
+
 </html>

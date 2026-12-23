@@ -1,0 +1,66 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null && request.auth.token.email is string;
+    }
+
+    function adminAccount() {
+      return signedIn() &&
+        request.auth.token.email == 'admin_account@secret-santa-ed0c2.firebaseapp.com';
+    }
+
+    function ownsMatricule(matricule) {
+      return signedIn() &&
+        request.auth.token.email.split('@')[0] == matricule;
+    }
+
+    function ownStudentPath() {
+      return /databases/$(database)/documents/students/$(request.auth.token.email.split('@')[0]);
+    }
+
+    function canReadRevealedRecipient() {
+      return signedIn() &&
+        exists(ownStudentPath()) &&
+        get(ownStudentPath()).data.hasRevealed == true &&
+        get(ownStudentPath()).data.target == resource.data.matricule;
+    }
+
+    match /students/{matricule} {
+      allow get: if adminAccount() ||
+        ownsMatricule(matricule) ||
+        canReadRevealedRecipient();
+      allow list: if adminAccount();
+
+      allow create: if adminAccount() ||
+        (ownsMatricule(matricule) &&
+          request.resource.data.keys().hasAll([
+            'uid', 'name', 'matricule', 'gender', 'preferences',
+            'approved', 'isAdmin', 'target', 'hasRevealed'
+          ]) &&
+          request.resource.data.keys().hasOnly([
+            'uid', 'name', 'matricule', 'gender', 'preferences',
+            'approved', 'isAdmin', 'target', 'hasRevealed'
+          ]) &&
+          request.resource.data.uid == request.auth.uid &&
+          request.resource.data.matricule == matricule &&
+          request.resource.data.approved == false &&
+          request.resource.data.isAdmin == false &&
+          request.resource.data.target == '' &&
+          request.resource.data.hasRevealed == false);
+
+      allow update: if adminAccount() ||
+        (ownsMatricule(matricule) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hasRevealed']) &&
+          request.resource.data.hasRevealed == true);
+      allow delete: if adminAccount();
+    }
+
+    match /settings/{settingId} {
+      allow get: if settingId == 'app';
+      allow list: if false;
+      allow create, update, delete: if adminAccount() && settingId == 'app';
+    }
+  }
+}

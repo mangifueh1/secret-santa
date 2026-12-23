@@ -1,83 +1,89 @@
-
-
-// GET THE REGISTRATION FORM
+import {
+    isRegistrationOpen,
+    registerStudent
+} from "../database/firebase-database.js";
 
 const signupForm = document.getElementById("signupForm");
+const registrationClosedMessage = document.getElementById("registrationClosedMessage");
 
-
-// GET ALL THE EYE BUTTONS
-
-const showButtons = document.querySelectorAll(".show-pin");
-
-
-// SHOW OR HIDE PIN
-
-showButtons.forEach(function(button) {
-
-    button.addEventListener("click", function() {
-
-        // Get the input connected to the button
-        const inputId = button.getAttribute("data-target");
-
-        const pinInput = document.getElementById(inputId);
-
-
-        // Change password to text or text to password
-
-        if (pinInput.type === "password") {
-
-            pinInput.type = "text";
-
-        } else {
-
-            pinInput.type = "password";
-
+async function checkRegistrationStatus() {
+    try {
+        if (!(await isRegistrationOpen())) {
+            signupForm.hidden = true;
+            registrationClosedMessage.hidden = false;
+            registrationClosedMessage.textContent =
+                "Registration is currently closed. Please check back later.";
         }
+    } catch (error) {
+        console.error("Could not check the registration status.", error);
+        signupForm.hidden = true;
+        registrationClosedMessage.hidden = false;
+        registrationClosedMessage.textContent =
+            "Registration status could not be checked. Please try again later.";
+    }
+}
 
+document.querySelectorAll(".show-pin").forEach(function (button) {
+    button.addEventListener("click", function () {
+        const input = document.getElementById(button.getAttribute("data-target"));
+        input.type = input.type === "password" ? "text" : "password";
     });
-
 });
 
-
-// CHECK REGISTRATION FORM
-
-signupForm.addEventListener("submit", function(event) {
-
-    // Prevent the page from refreshing
+signupForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
-
-    // Get the PIN values
-
+    const name = document.getElementById("fullName").value.trim();
+    const matricule = document.getElementById("matricule").value.toUpperCase().replace(/\s/g, "");
+    const gender = document.getElementById("gender").value;
     const pin = document.getElementById("pin").value;
-
     const confirmPin = document.getElementById("confirmPin").value;
+    const preferences = [
+        document.getElementById("gift1").value.trim(),
+        document.getElementById("gift2").value.trim(),
+        document.getElementById("gift3").value.trim()
+    ];
 
-
-    // Check that PIN contains exactly 4 digits
-
+    if (!name || !matricule || !gender) {
+        alert("Please complete all required registration fields.");
+        return;
+    }
     if (!/^\d{4}$/.test(pin)) {
-
         alert("Your PIN must contain exactly 4 digits.");
-
         return;
-
     }
-
-
-    // Check if both PINs match
-
     if (pin !== confirmPin) {
-
-        alert("Your PINs do not match!");
-
+        alert("Your PINs do not match.");
         return;
-
     }
 
+    try {
+        const registration = await registerStudent({
+            name: name,
+            matricule: matricule,
+            pin: pin,
+            gender: gender,
+            preferences: preferences
+        });
 
-    // Display success message
+        if (!registration.success) {
+            const messages = {
+                "registration-closed": "Registration is currently closed. Please check back later.",
+                "duplicate-matricule": "An account with that matricule already exists.",
+                "invalid-details": "Please check your name, matricule, and PIN.",
+                "invalid-gender": "Please select a valid gender.",
+                "invalid-preferences": "Please enter all three gift preferences."
+            };
+            alert(messages[registration.reason] || "Registration could not be completed.");
+            return;
+        }
 
-    alert("Registration completed successfully! 🎄");
-
+        alert("Registration completed successfully! Your account is waiting for admin approval.");
+        window.location.href = "../login/index.html";
+    } catch (error) {
+        console.error("Student registration failed.", error);
+        alert("Registration could not be completed. Check your connection and Firebase setup, then try again.");
+    }
 });
+
+checkRegistrationStatus();

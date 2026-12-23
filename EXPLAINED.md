@@ -2,11 +2,13 @@
 
 ## 1. Overview
 
-This fake Secret Santa website lets a class sign up, wait for admin approval, generate random gift pairs, and reveal one target after logging in.
+This Firebase-backed Secret Santa website lets a class sign up, wait for admin approval, generate random gift pairs, and reveal one target after logging in.
 
 - `index.html` redirects visitors to the login page.
 - `shared/base.css` holds styles used on every page.
-- `shared/fakedatabase.js` stores all fake users in browser localStorage.
+- `database/firebase-database.js` connects the page scripts to Firebase
+  Authentication and Cloud Firestore.
+- `firestore.rules` restricts access to student profiles and admin actions.
 - `login/index.html` contains the login page structure.
 - `login/style.css` contains login-specific styles.
 - `login/script.js` checks PINs and opens the correct dashboard.
@@ -38,7 +40,10 @@ Every page has its own folder so teammates can edit separate HTML, CSS, and Java
 1. A student signs up with a name, matricule, and PIN.
 2. The signup is saved with `approved: false`.
 3. The admin logs in and approves the student.
-4. The admin generates circular pairings.
+4. The admin closes registration and generates reciprocal pairings for an even
+   group of at least two approved students without an existing pairing.
+   Reopening registration allows another group to sign up without changing
+   existing pairings.
 5. The student logs in and presses the reveal button.
 6. The app hides the button and keeps the target visible after refresh.
 
@@ -75,7 +80,9 @@ The `<main>` tag is the main page content. `<section>` groups the "How it works"
 
 ### Admin dashboard
 
-The admin page uses `<section>` for pending approvals, approved students, and pairings. JavaScript adds `<div>` rows and `<button>` approve controls.
+The admin page shows student counts, registration controls, approvals, and
+pairing readiness. JavaScript adds student rows and approve controls, and
+confirms registration changes and pairing generation.
 
 ## 6. CSS explained
 
@@ -154,16 +161,19 @@ if (foundUser === null) {
 
 ### Page scripts
 
-- `signup/script.js` reads fields, validates the PIN, checks duplicates, and calls `addUser`.
+- `signup/script.js` reads fields, validates the PIN, checks duplicates, and calls `registerStudent`.
 - `login/script.js` finds the matricule, checks the PIN and approval status, remembers the login, and redirects.
-- `dashboard/script.js` checks login status, protects the student page, reveals a target, saves `hasRevealed`, and logs out.
-- `admin/script.js` protects the admin page, lists pending users, approves them, shuffles approved students, creates circular targets, and logs out.
+- `dashboard/script.js` checks login status, shows pairing status, reveals the assigned student and their preferences, and logs out.
+- `admin/script.js` protects the admin page, lists pending users, approves
+  them, controls registration, and generates reciprocal pairings only when
+  registration is closed and the unpaired approved-student count is even.
 
-## 8. `fakedatabase.js`
+## 8. Firebase database module
 
-`localStorage` is browser storage that remains after a refresh on the same browser. It stores text, so the code uses `JSON.stringify` to turn arrays into text and `JSON.parse` to turn text back into arrays.
-
-This database is fake because it belongs to one browser and has no real server. Clearing browser data removes it. Later, the only fake database file will be replaced with Firebase, and the other files will barely change.
+Firebase Authentication stores sign-in credentials. Cloud Firestore stores
+student profiles, registration status, and pairings. Student PINs are not
+stored in Firestore. `database/firebase-database.js` keeps Firebase operations
+separate from the page scripts.
 
 ## 9. Teaching plan for Day 1
 
@@ -191,7 +201,7 @@ Hands-on exercises:
 
 What to explain: variables, functions, the DOM, events, if statements, and loops.
 
-What to show: `dashboard/script.js` and `shared/fakedatabase.js`.
+What to show: `dashboard/script.js` and `database/firebase-database.js`.
 
 Hands-on exercises:
 1. Change the welcome message or festive text.
@@ -207,7 +217,9 @@ Suggested folder owners:
 - Admin dashboard folder: ________________
 - Shared files: ________________
 
-Only edit files inside your own folder. Only the team leader changes `shared/base.css`, `shared/fakedatabase.js`, and `EXPLAINED.md`.
+Only edit files inside your own folder. Only the team leader changes
+`shared/base.css`, `database/firebase-database.js`, `firestore.rules`, and
+`EXPLAINED.md`.
 
 Basic Git steps:
 
@@ -243,7 +255,7 @@ Basic Git steps:
 - **Padding**: Space inside an element.
 - **Margin**: Space outside an element.
 - **Media query**: CSS rules for certain screen sizes.
-- **localStorage**: Storage inside one browser.
+- **Firestore**: Firebase's hosted document database.
 - **JSON**: Text format for data objects and arrays.
 - **Firebase**: A real hosted database and login service.
 - **Matricule**: A student's identification number.
@@ -263,10 +275,13 @@ Basic Git steps:
 7. Why does the signup user have `approved: false`?
 8. What does `document.getElementById` find?
 9. Why does the reveal button disappear?
-10. Why will localStorage be replaced by Firebase later?
+10. Which information belongs in Firebase Auth, and which belongs in Firestore?
 
-## 13. What changes on Day 2
+## 13. Firebase sign-in note
 
-Firebase will replace `shared/fakedatabase.js` and, behind it, provide real shared storage for every browser. Most HTML and CSS will stay the same. Student and admin JavaScript should remain similar because they continue calling functions such as `getAllUsers`, `findUserByMatricule`, and `saveAllUsers`.
-
-Signup will turn the matricule into a hidden fake email and the PIN into a password with a fixed prefix behind the scenes. This will allow Firebase Authentication to use the same simple form while keeping the existing website behavior.
+The app maps a matricule to a Firebase Auth email alias and appends `-santa`
+to the entered four-digit PIN to form the Firebase password. This is a simple
+classroom-demo workaround, not strong authentication: the PIN still has only
+10,000 possible values, and the alias does not verify who owns a matricule.
+Read `FIREBASE_VERCEL_SETUP.md` for the required administrator account and
+hosting setup.

@@ -1,133 +1,155 @@
-
-
-/* GENERAL SETTINGS */
+:root {
+    --red: #991B1B;
+    --deep-red: #B91C1C;
+    --pine: #14532D;
+    --gold: #D4AF37;
+    --cream: #FFFBF5;
+    --warm: #F9EBD9;
+    --ink: #1C1917;
+    --muted: #44403C;
+    --outline: #78716C;
+}
 
 * {
     box-sizing: border-box;
 }
 
-body {
-    margin: 0;
-    padding: 0;
-    font-family: Georgia, "Times New Roman", serif;
-    background-color: #075b35;
-    color: #26352b;
+[hidden] {
+    display: none !important;
 }
 
-
-/* MAIN CONTAINER */
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "EB Garamond", Georgia, serif;
+}
 
 .container {
     width: 100%;
-    max-width: 430px;
+    max-width: 448px;
     min-height: 100vh;
     margin: 0 auto;
-    padding: 0 15px 40px;
-    background-color: #fff,af0;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+    background: var(--cream);
 }
-
-
-/* CHRISTMAS BANNER */
 
 .banner {
-    width: calc(100% + 30px);
-    height: 180px;
-    margin-left: -15px;
+    width: 100%;
+    height: 128px;
     overflow: hidden;
-    background-color: #075b35;
+    background: var(--pine);
+    border-bottom: 2px solid var(--gold);
 }
-
 
 .banner img {
     width: 100%;
     height: 100%;
+    display: block;
     object-fit: cover;
 }
 
-
-
-/* PAGE HEADING */
-
 header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 20px 0;
     text-align: center;
-    padding: 30px 0;
 }
 
 .event-label {
-    display: inline-block;
-    padding: 10px 15px;
-    background-color: #075b35;
-    color: white;
-    border: 1px solid #d4af37;
-    border-radius: 30px;
+    display: inline-flex;
+    margin: 0;
+    padding: 4px 16px;
+    border: 1px solid var(--gold);
+    border-radius: 9999px;
+    background: #FEF3C7;
+    color: #78350F;
+    font-family: "Newsreader", Georgia, serif;
     font-size: 12px;
-    font-weight: bold;
-    letter-spacing: 1px;
+    line-height: 16px;
+    letter-spacing: .6px;
+    text-transform: uppercase;
 }
 
 h1 {
-    color: #c62828;
-    font-size: 38px;
-    font-weight: normal;
-    margin: 15px 0;
+    margin: 4px 0 0;
+    color: var(--red);
+    font-family: "Newsreader", Georgia, serif;
+    font-size: 32px;
+    line-height: 38px;
+    letter-spacing: -.25px;
+    font-weight: 400;
 }
 
 .intro {
-    font-size: 17px;
-    line-height: 1.6;
-    color: #555555;
+    max-width: 65ch;
+    margin: 0;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 24px;
 }
 
+.registration-closed-message {
+    margin: 24px 20px 0;
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    background: #FEF3C7;
+    color: #78350F;
+    padding: 16px;
+    font-size: 16px;
+    line-height: 24px;
+    text-align: center;
+}
 
-/* FORM SECTIONS */
+#signupForm {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px 20px 0;
+}
 
 .form-section {
-    background-color: white;
-    border: 2px solid #d4af37;
-    border-radius: 12px;
-    padding: 22px 18px;
-    margin-bottom: 25px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    padding: 20px;
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    background: #FFFFFF;
 }
 
 .form-section h2 {
-    font-size: 23px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid #dddddd;
-    margin-top: 0;
+    margin: 0 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #D6C5B3;
+    font-family: "Newsreader", Georgia, serif;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 600;
 }
 
-
-/* SECTION HEADING COLOURS */
-
 .personal-title {
-    color: #087443;
+    color: var(--pine);
 }
 
 .security-title {
-    color: #c62828;
+    color: var(--red);
 }
 
 .gift-title {
-    color: #b8860b;
+    color: #78350F;
 }
-
-
-/* GIFT PREFERENCE NOTE */
 
 .note {
-    color: #555555;
-    font-size: 15px;
-    line-height: 1.6;
-    margin-bottom: 25px;
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 20px;
 }
 
-
-/* INPUT GROUPS */
-
 .form-group {
-    margin-bottom: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 16px;
 }
 
 .form-group:last-child {
@@ -136,131 +158,163 @@ h1 {
 
 label {
     display: block;
-    font-size: 18px;
-    font-weight: bold;
-    margin-bottom: 12px;
+    color: var(--pine);
+    font-family: "Newsreader", Georgia, serif;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: .8px;
+    font-weight: 600;
 }
-
-
-/* INPUT FIELDS */
 
 input,
 select {
     width: 100%;
-    min-height: 60px;
-    padding: 15px;
-    border: 1px solid #cccccc;
-    border-radius: 7px;
-    background-color: #fffdf8;
-    color: #333333;
-    font-family: Georgia, serif;
+    min-height: 48px;
+    border: 1px solid var(--outline);
+    border-radius: 4px;
+    background: #FFFFFF;
+    color: var(--ink);
+    padding: 12px;
+    font-family: "EB Garamond", Georgia, serif;
     font-size: 16px;
+    line-height: 24px;
     outline: none;
 }
 
 input::placeholder {
-    color: #999999;
+    color: rgba(68, 64, 60, .6);
 }
-
-
-/* INPUT FOCUS EFFECT */
 
 input:focus,
 select:focus {
-    border-color: #087443;
-    box-shadow: 0 0 5px rgba(8, 116, 67, 0.2);
+    border-color: var(--red);
+    box-shadow: 0 0 0 1px var(--red);
 }
-
-
-/* PIN INPUTS */
 
 .pin-box {
     display: flex;
     align-items: center;
-    gap: 8px;
+    position: relative;
 }
 
 .pin-box input {
-    flex: 1;
     min-width: 0;
+    padding-right: 48px;
+}
+
+#pin,
+#confirmPin {
+    letter-spacing: .25em;
 }
 
 .show-pin {
-    min-width: 40px;
-    min-height: 45px;
-    border: none;
+    position: absolute;
+    right: 6px;
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    border: 0;
+    border-radius: 50%;
     background: transparent;
-    font-size: 21px;
+    color: var(--muted);
+    font-size: 18px;
     cursor: pointer;
 }
-
-
-/* CREATE ACCOUNT BUTTON */
 
 .create-button {
     width: 100%;
-    padding: 19px 10px;
-    margin-top: 5px;
-    border: 2px solid #d4af37;
-    border-radius: 40px;
-    background-color: #c62828;
-    color: white;
-    font-family: Georgia, serif;
-    font-size: 18px;
-    font-weight: bold;
+    min-height: 48px;
+    border: 1px solid var(--gold);
+    border-radius: 9999px;
+    background: var(--red);
+    color: #FFFFFF;
+    padding: 14px 24px;
+    font-family: "Newsreader", Georgia, serif;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    font-weight: 600;
     cursor: pointer;
-    transition: 0.3s;
 }
 
 .create-button:hover {
-    background-color: #087443;
+    background: var(--deep-red);
 }
 
-
-/* FOOTER */
-
 footer {
-    text-align: center;
-    border-top: 1px solid #dddddd;
-    margin-top: 35px;
-    padding-top: 20px;
-    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 20px 40px;
+    padding-top: 16px;
+    border-top: 1px solid #D6C5B3;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+footer p {
+    flex: 1;
+    margin: 0;
 }
 
 footer a {
-    display: inline-block;
-    margin-top: 5px;
-    color: #087443;
-    font-size: 21px;
-    font-weight: bold;
-    text-decoration: underline;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--gold);
+    border-radius: 9999px;
+    background: var(--pine);
+    color: #FFFFFF;
+    padding: 10px 18px;
+    font-family: "Newsreader", Georgia, serif;
+    font-size: 13px;
+    letter-spacing: .8px;
+    text-decoration: none;
 }
 
+footer a:hover {
+    background: #14532D;
+}
 
-/* SMALL PHONE SCREENS */
-
-@media screen and (max-width: 350px) {
-
-    .container {
-        padding-left: 10px;
-        padding-right: 10px;
+@media (max-width: 480px) {
+    .banner {
+        height: 96px;
     }
 
+    header {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    #signupForm {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    footer {
+        margin-left: 20px;
+        margin-right: 20px;
+    }
+}
+
+@media (max-width: 350px) {
     .banner {
-        width: calc(100% + 20px);
-        margin-left: -10px;
+        height: 88px;
     }
 
     h1 {
-        font-size: 32px;
+        font-size: 28px;
     }
 
     .form-section {
         padding: 18px 13px;
     }
 
-    .form-section h2 {
-        font-size: 20px;
+    footer {
+        align-items: stretch;
+        flex-direction: column;
+        text-align: center;
     }
-
 }

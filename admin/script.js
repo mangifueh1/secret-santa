@@ -1,181 +1,401 @@
-// Admin dashboard behavior.
+import {
+    approveUser,
+    generatePairings,
+    getAllUsers,
+    getLoggedInUser,
+    getPairingStatus,
+    isRegistrationOpen,
+    logOut,
+    setRegistrationOpen
+} from "../database/firebase-database.js";
 
-// This block protects the admin page from non-admin visitors.
-const loggedInMatricule = getLoggedInMatricule();
-const loggedInUser = findUserByMatricule(loggedInMatricule);
-if (loggedInUser === null) {
-    window.location.href = "../login/index.html";
-}
-if (loggedInUser !== null && loggedInUser.isAdmin === false) {
-    window.location.href = "../login/index.html";
-}
-
-// This block remembers the admin page elements.
-const pendingList = document.getElementById("pendingList");
-const approvedList = document.getElementById("approvedList");
-const generatePairingsButton = document.getElementById("generatePairingsButton");
-const pairingMessage = document.getElementById("pairingMessage");
-const adminLogOutButton = document.getElementById("adminLogOutButton");
-
-// This function shows all users waiting for approval.
-function showPendingUsers() {
-    pendingList.innerHTML = "";
-    const allUsers = getAllUsers();
-    let foundPendingUser = false;
-
-    for (let userIndex = 0; userIndex < allUsers.length; userIndex++) {
-        if (allUsers[userIndex].approved === false) {
-            foundPendingUser = true;
-            const pendingRow = document.createElement("div");
-            pendingRow.className = "pending-row";
-
-            const studentName = document.createElement("span");
-            studentName.textContent = allUsers[userIndex].name + " (" + allUsers[userIndex].matricule + ")";
-
-            const approveButton = document.createElement("button");
-            approveButton.textContent = "Approve";
-            approveButton.type = "button";
-
-            // This block approves the selected student when its button is pressed.
-            approveButton.addEventListener("click", function () {
-                const selectedMatricule = allUsers[userIndex].matricule;
-                const latestUsers = getAllUsers();
-                for (let latestIndex = 0; latestIndex < latestUsers.length; latestIndex++) {
-                    if (latestUsers[latestIndex].matricule === selectedMatricule) {
-                        latestUsers[latestIndex].approved = true;
-                    }
-                }
-                saveAllUsers(latestUsers);
-                showPendingUsers();
-                showApprovedUsers();
-            });
-
-            pendingRow.appendChild(studentName);
-            pendingRow.appendChild(approveButton);
-            pendingList.appendChild(pendingRow);
-        }
-    }
-
-    // This block gives a friendly message when everyone is approved.
-    if (foundPendingUser === false) {
-        pendingList.textContent = "No students are waiting for approval.";
-    }
-}
-
-// This function shows approved students and their pairing if it exists.
-function showApprovedUsers() {
-    approvedList.innerHTML = "";
-    const allUsers = getAllUsers();
-    let pairingsExist = false;
-
-    // This block checks whether at least one approved student has a target.
-    for (let userIndex = 0; userIndex < allUsers.length; userIndex++) {
-        if (allUsers[userIndex].approved === true && allUsers[userIndex].isAdmin === false && allUsers[userIndex].target !== "") {
-            pairingsExist = true;
-        }
-    }
-
-    // This block makes one row for every approved student.
-    for (let userIndex = 0; userIndex < allUsers.length; userIndex++) {
-        if (allUsers[userIndex].approved === true && allUsers[userIndex].isAdmin === false) {
-            const approvedRow = document.createElement("div");
-            approvedRow.className = "approved-row";
-
-            let rowText = allUsers[userIndex].name + " (" + allUsers[userIndex].matricule + ")";
-            if (pairingsExist === true && allUsers[userIndex].target !== "") {
-                const targetUser = findUserByMatricule(allUsers[userIndex].target);
-                if (targetUser !== null) {
-                    rowText = rowText + " gives to " + targetUser.name + " (" + targetUser.matricule + ")";
-                }
-            }
-
-            approvedRow.textContent = rowText;
-            approvedList.appendChild(approvedRow);
-        }
-    }
-
-    // This block gives a friendly message if no students are approved yet.
-    if (approvedList.children.length === 0) {
-        approvedList.textContent = "No approved students yet.";
-    }
-}
-
-// This block shuffles the list of approved students.
-function shuffleStudents(studentList) {
-    for (let shuffleIndex = studentList.length - 1; shuffleIndex > 0; shuffleIndex--) {
-        const randomIndex = Math.floor(Math.random() * (shuffleIndex + 1));
-        const savedStudent = studentList[shuffleIndex];
-        studentList[shuffleIndex] = studentList[randomIndex];
-        studentList[randomIndex] = savedStudent;
-    }
-}
-
-// This block generates a new circular set of pairings.
-generatePairingsButton.addEventListener("click", function () {
-    const allUsers = getAllUsers();
-    const approvedStudents = [];
-
-    // This block collects approved non-admin users.
-    for (let userIndex = 0; userIndex < allUsers.length; userIndex++) {
-        if (allUsers[userIndex].approved === true && allUsers[userIndex].isAdmin === false) {
-            approvedStudents.push(allUsers[userIndex]);
-        }
-    }
-
-    // This block requires at least two students.
-    if (approvedStudents.length < 2) {
-        pairingMessage.textContent = "You need at least 2 approved students.";
-        return;
-    }
-
-    // This block asks before replacing any pairings that already exist.
-    let pairingsExist = false;
-    for (let userIndex = 0; userIndex < approvedStudents.length; userIndex++) {
-        if (approvedStudents[userIndex].target !== "") {
-            pairingsExist = true;
-        }
-    }
-    if (pairingsExist === true) {
-        const confirmed = confirm("Pairings already exist. Generate new pairings?");
-        if (confirmed === false) {
-            return;
-        }
-    }
-
-    // This block randomly shuffles the approved students.
-    shuffleStudents(approvedStudents);
-
-    // This block resets all reveals and assigns the next person as target.
-    for (let studentIndex = 0; studentIndex < approvedStudents.length; studentIndex++) {
-        approvedStudents[studentIndex].target = "";
-        approvedStudents[studentIndex].hasRevealed = false;
-    }
-    for (let studentIndex = 0; studentIndex < approvedStudents.length; studentIndex++) {
-        const nextIndex = (studentIndex + 1) % approvedStudents.length;
-        approvedStudents[studentIndex].target = approvedStudents[nextIndex].matricule;
-    }
-
-    // This block copies the pairings back into the complete saved user list.
-    for (let studentIndex = 0; studentIndex < approvedStudents.length; studentIndex++) {
-        for (let userIndex = 0; userIndex < allUsers.length; userIndex++) {
-            if (allUsers[userIndex].matricule === approvedStudents[studentIndex].matricule) {
-                allUsers[userIndex].target = approvedStudents[studentIndex].target;
-                allUsers[userIndex].hasRevealed = false;
-            }
-        }
-    }
-
-    saveAllUsers(allUsers);
-    pairingMessage.textContent = "Pairings generated successfully.";
-    showApprovedUsers();
-});
-
-// This block logs the admin out.
-adminLogOutButton.addEventListener("click", function () {
+async function startAdmin() {
+const loggedInUser = await getLoggedInUser();
+if (!loggedInUser || !loggedInUser.isAdmin) {
     logOut();
     window.location.href = "../login/index.html";
-});
+    return;
+} else {
+    const $ = function (id) { return document.getElementById(id); };
+    const pendingList = $("pendingList");
+    const approvedList = $("approvedList");
+    const registrationToggle = $("registrationToggle");
+    const generatePairingsButton = $("generatePairingsButton");
+    const actionDialog = $("actionDialog");
+    const pendingTab = $("pendingTab");
+    const approvedTab = $("approvedTab");
+    const studentPanels = $("studentPanels");
+    const pageSize = 5;
+    let pendingPage = 0;
+    let approvedPage = 0;
+    let activeStudentPanel = "pending";
+    let swipeStart = null;
+    let pendingAction = null;
+    let successMessage = "";
 
-// This block draws the lists as soon as the admin opens the page.
-showPendingUsers();
-showApprovedUsers();
+    $("adminName").textContent = loggedInUser.name;
+
+    function showConfirmation(title, message, confirmLabel, action, successFeedback) {
+        $("dialogTitle").textContent = title;
+        $("dialogMessage").textContent = message;
+        $("confirmDialogButton").textContent = confirmLabel;
+        pendingAction = action;
+        successMessage = successFeedback;
+        actionDialog.showModal();
+        $("cancelDialogButton").focus();
+    }
+
+    function createStudentRow(user, isPending) {
+        const row = document.createElement("div");
+        row.className = "student-row";
+
+        const identity = document.createElement("span");
+        identity.className = "student-identity";
+        const name = document.createElement("strong");
+        name.textContent = user.name;
+        const matricule = document.createElement("small");
+        matricule.textContent = user.matricule;
+        identity.append(name, matricule);
+        row.appendChild(identity);
+
+        if (isPending) {
+            const approveButton = document.createElement("button");
+            approveButton.type = "button";
+            approveButton.className = "approve-button";
+            approveButton.textContent = "Approve";
+            approveButton.addEventListener("click", function () {
+                showConfirmation(
+                    "Approve student?",
+                    `Do you want to approve ${user.matricule}?`,
+                    "Approve student",
+                    async function () {
+                        const approvedSuccessfully = await approveUser(user.matricule);
+                        return {
+                            success: approvedSuccessfully,
+                            reason: approvedSuccessfully ? "" : "approval-failed"
+                        };
+                    },
+                    `${user.name} has been approved.`
+                );
+            });
+            row.appendChild(approveButton);
+        } else {
+            const state = document.createElement("span");
+            state.className = user.target ? "student-state paired" : "student-state";
+            state.textContent = user.target ? "Paired" : "Awaiting pairing";
+            row.appendChild(state);
+        }
+
+        return row;
+    }
+
+    function renderStudents(users) {
+        const students = users.filter(function (user) {
+            return !user.isAdmin;
+        });
+        const pending = students.filter(function (user) {
+            return !user.approved;
+        });
+        const approved = students.filter(function (user) {
+            return user.approved;
+        });
+
+        $("registeredCount").textContent = String(students.length);
+        $("approvedCount").textContent = String(approved.length);
+        $("pendingCount").textContent = String(pending.length);
+        $("pendingBadge").textContent = `${pending.length} pending`;
+        $("approvedSummaryCount").textContent = `(${approved.length})`;
+
+        pendingPage = renderPagination("pending", pending.length, pendingPage);
+        approvedPage = renderPagination("approved", approved.length, approvedPage);
+        pendingList.replaceChildren();
+        approvedList.replaceChildren();
+        if (pending.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "empty-state";
+            empty.textContent = "No students are waiting for approval.";
+            pendingList.appendChild(empty);
+        } else {
+            const firstIndex = pendingPage * pageSize;
+            const pageUsers = pending.slice(firstIndex, firstIndex + pageSize);
+            pageUsers.forEach(function (user) {
+                pendingList.appendChild(createStudentRow(user, true));
+            });
+        }
+        if (approved.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "empty-state";
+            empty.textContent = "No approved students yet.";
+            approvedList.appendChild(empty);
+        } else {
+            const firstIndex = approvedPage * pageSize;
+            const pageUsers = approved.slice(firstIndex, firstIndex + pageSize);
+            pageUsers.forEach(function (user) {
+                approvedList.appendChild(createStudentRow(user, false));
+            });
+        }
+    }
+
+    function renderPagination(listName, itemCount, currentPage) {
+        const pageCount = Math.ceil(itemCount / pageSize);
+        const lastPage = Math.max(0, pageCount - 1);
+        const page = Math.min(currentPage, lastPage);
+        const firstItem = page * pageSize + 1;
+        const lastItem = Math.min(firstItem + pageSize - 1, itemCount);
+        const pagePrefix = listName === "pending" ? "Pending" : "Approved";
+        $(`${listName}Pagination`).hidden = pageCount <= 1;
+        $(`${listName}PageStatus`).textContent = itemCount === 0
+            ? "No students to show"
+            : `Showing ${firstItem}-${lastItem} of ${itemCount}`;
+        $(`previous${pagePrefix}Page`).disabled = page === 0;
+        $(`next${pagePrefix}Page`).disabled = page >= lastPage;
+        return page;
+    }
+
+    function showStudentPanel(panelName) {
+        activeStudentPanel = panelName;
+        studentPanels.classList.toggle("show-approved", panelName === "approved");
+        pendingTab.classList.toggle("active", panelName === "pending");
+        approvedTab.classList.toggle("active", panelName === "approved");
+        pendingTab.setAttribute("aria-selected", String(panelName === "pending"));
+        approvedTab.setAttribute("aria-selected", String(panelName === "approved"));
+        pendingTab.tabIndex = panelName === "pending" ? 0 : -1;
+        approvedTab.tabIndex = panelName === "approved" ? 0 : -1;
+        $("pendingPanel").setAttribute("aria-hidden", String(panelName !== "pending"));
+        $("approvedPanel").setAttribute("aria-hidden", String(panelName !== "approved"));
+        $("pendingPanel").inert = panelName !== "pending";
+        $("approvedPanel").inert = panelName !== "approved";
+    }
+
+    async function renderRegistration() {
+        const open = await isRegistrationOpen();
+        $("registrationBadge").textContent = open ? "Open" : "Closed";
+        $("registrationBadge").className = open
+            ? "pill pill-green"
+            : "pill pill-closed";
+        $("registrationState").textContent = open
+            ? "Registration is open"
+            : "Registration is closed";
+        $("registrationHelp").textContent = open
+            ? "Students can create an account while registration is open."
+            : "No new student accounts can be created while registration is closed.";
+        $("registrationDescription").textContent = open
+            ? "Signups are currently being accepted. Close registration before generating pairings."
+            : "New signups are blocked. You can reopen registration to accept another group.";
+        registrationToggle.setAttribute("aria-checked", String(open));
+        registrationToggle.setAttribute("aria-label",
+            open ? "Close student registration" : "Reopen student registration");
+    }
+
+    async function renderPairingStatus() {
+        const status = await getPairingStatus();
+        const registrationOpen = await isRegistrationOpen();
+        $("unpairedCount").textContent = String(status.unpairedStudentCount);
+        $("pairedCount").textContent = String(status.pairedStudentCount);
+
+        if (registrationOpen) {
+            $("pairingStatus").textContent =
+                "Close registration before generating pairings.";
+        } else if (status.unpairedStudentCount === 0 && status.pairedStudentCount > 0) {
+            $("pairingStatus").textContent = "All approved students are paired.";
+        } else if (status.unpairedStudentCount < 2) {
+            $("pairingStatus").textContent =
+                "At least two approved students without pairings are needed.";
+        } else if (status.unpairedStudentCount % 2 !== 0) {
+            $("pairingStatus").textContent =
+                `Pairings need an even number of unpaired students (${status.unpairedStudentCount} now).`;
+        } else {
+            $("pairingStatus").textContent =
+                `Ready to pair ${status.unpairedStudentCount} approved students. Existing pairings will stay unchanged.`;
+        }
+        generatePairingsButton.disabled = registrationOpen ||
+            status.unpairedStudentCount < 2 ||
+            status.unpairedStudentCount % 2 !== 0;
+    }
+
+    async function renderAdmin(users) {
+        renderStudents(users || await getAllUsers());
+        await renderRegistration();
+        await renderPairingStatus();
+    }
+
+    registrationToggle.addEventListener("click", async function () {
+        const open = await isRegistrationOpen();
+        if (open) {
+            showConfirmation(
+                "Close student registration?",
+                "Students will no longer be able to sign up. You can reopen registration later for another group.",
+                "Close registration",
+                function () { return setRegistrationOpen(false); },
+                "Registration closed."
+            );
+        } else {
+            showConfirmation(
+                "Reopen student registration?",
+                "Students will be able to sign up again. Existing pairings will not be changed.",
+                "Reopen registration",
+                function () { return setRegistrationOpen(true); },
+                "Registration reopened."
+            );
+        }
+    });
+
+    generatePairingsButton.addEventListener("click", async function () {
+        const status = await getPairingStatus();
+        showConfirmation(
+            "Generate Secret Santa pairings?",
+            `This will pair ${status.unpairedStudentCount} approved students who do not have a pairing yet. Existing pairings will remain unchanged.`,
+            "Generate pairings",
+            generatePairings,
+            "Pairings generated successfully."
+        );
+    });
+
+    pendingTab.addEventListener("click", function () {
+        showStudentPanel("pending");
+    });
+
+    approvedTab.addEventListener("click", function () {
+        showStudentPanel("approved");
+    });
+
+    [pendingTab, approvedTab].forEach(function (tab) {
+        tab.addEventListener("keydown", function (event) {
+            if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+                event.preventDefault();
+                const nextPanel = activeStudentPanel === "pending" ? "approved" : "pending";
+                showStudentPanel(nextPanel);
+                (nextPanel === "pending" ? pendingTab : approvedTab).focus();
+            }
+        });
+    });
+
+    studentPanels.addEventListener("touchstart", function (event) {
+        if (event.touches.length === 1) {
+            swipeStart = {
+                x: event.touches[0].clientX,
+                y: event.touches[0].clientY
+            };
+        }
+    }, { passive: true });
+
+    studentPanels.addEventListener("touchend", function (event) {
+        if (!swipeStart || event.changedTouches.length !== 1) {
+            swipeStart = null;
+            return;
+        }
+
+        const deltaX = event.changedTouches[0].clientX - swipeStart.x;
+        const deltaY = event.changedTouches[0].clientY - swipeStart.y;
+        if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) {
+            if (deltaX > 0 && activeStudentPanel === "pending") {
+                showStudentPanel("approved");
+            } else if (deltaX < 0 && activeStudentPanel === "approved") {
+                showStudentPanel("pending");
+            }
+        }
+        swipeStart = null;
+    }, { passive: true });
+
+    $("previousPendingPage").addEventListener("click", async function () {
+        if (pendingPage > 0) {
+            pendingPage -= 1;
+            renderStudents(await getAllUsers());
+        }
+    });
+
+    $("nextPendingPage").addEventListener("click", async function () {
+        const users = await getAllUsers();
+        const pendingCount = users.filter(function (user) {
+            return !user.isAdmin && !user.approved;
+        }).length;
+        if (pendingPage < Math.ceil(pendingCount / pageSize) - 1) {
+            pendingPage += 1;
+            renderStudents(users);
+        }
+    });
+
+    $("previousApprovedPage").addEventListener("click", async function () {
+        if (approvedPage > 0) {
+            approvedPage -= 1;
+            renderStudents(await getAllUsers());
+        }
+    });
+
+    $("nextApprovedPage").addEventListener("click", async function () {
+        const users = await getAllUsers();
+        const approvedCount = users.filter(function (user) {
+            return !user.isAdmin && user.approved;
+        }).length;
+        if (approvedPage < Math.ceil(approvedCount / pageSize) - 1) {
+            approvedPage += 1;
+            renderStudents(users);
+        }
+    });
+
+    $("confirmDialogButton").addEventListener("click", async function () {
+        if (!pendingAction) {
+            return;
+        }
+        const action = pendingAction;
+        let result;
+        try {
+            result = await action();
+        } catch (error) {
+            console.error("Firebase admin action failed.", error);
+            $("pairingMessage").textContent =
+                "The action failed. Check your connection and Firebase permissions, then try again.";
+            actionDialog.close();
+            successMessage = "";
+            await renderAdmin();
+            return;
+        }
+        pendingAction = null;
+        actionDialog.close();
+        if (!result.success) {
+            const messages = {
+                "admin-required": "Only an admin can change registration or generate pairings.",
+                "registration-open": "Close registration before generating pairings.",
+                "odd-student-count": "The number of approved students without pairings must be even.",
+                "too-few-students": "At least two approved students without pairings are required.",
+                "approval-failed": "This student could not be approved. Refresh the page and try again."
+            };
+            $("pairingMessage").textContent =
+                messages[result.reason] || "The action could not be completed. Refresh and try again.";
+        } else {
+            $("pairingMessage").textContent = successMessage;
+        }
+        successMessage = "";
+        await renderAdmin();
+    });
+
+    $("cancelDialogButton").addEventListener("click", function () {
+        pendingAction = null;
+        actionDialog.close();
+    });
+
+    $("adminLogOutButton").addEventListener("click", async function () {
+        await logOut();
+        window.location.href = "../login/index.html";
+    });
+
+    window.setInterval(function () {
+        renderAdmin().catch(function (error) {
+            console.error("Could not refresh the admin dashboard.", error);
+            $("pairingMessage").textContent =
+                "Could not refresh the dashboard. Check your connection and try again.";
+        });
+    }, 5000);
+
+    await renderAdmin();
+}
+}
+
+startAdmin().catch(function (error) {
+    console.error("Could not load the admin dashboard.", error);
+    const message = document.getElementById("pairingMessage");
+    if (message) {
+        message.textContent =
+            "Could not load the admin dashboard. Check your Firebase setup and connection.";
+    }
+});

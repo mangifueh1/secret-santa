@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Secret Santa — Student Dashboard</title>
   <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+  <script type="module" src="script.js"></script>
 </head>
 <body>
   <div class="app-shell">
     <header class="festive-header">
       <div class="festive-art">
-         <img src="banner.jpg" alt="Secret Santa banner"></div>
+        <img src="../shared/assets/banner.jpg" alt="Secret Santa holiday banner">
+      </div>
       <div class="topbar">
         <div class="brand"><span class="gift-icon">🎁</span><span>Secret Santa</span></div>
         <button id="logout-button" class="logout-button" type="button">↪ <span>Logout</span></button>
@@ -22,36 +23,53 @@
       <section class="welcome-section">
         <span class="eyebrow">2027 CSC Level 300 Gift Exchange</span>
         <h1 id="welcome-name">Welcome!</h1>
-        <p>Merry Christmas! Track your registration, balloting status, and Secret Santa recipient below.</p>
+        <p>Merry Christmas! Check your pairing status and reveal your assigned student when the admin is ready.</p>
       </section>
 
       <section class="status-stack">
         <div class="status-card registration-card">
-          <div class="status-left"><span class="status-icon">✓</span><div><span class="small-label">Registration</span><p>You are registered for this exchange</p></div></div>
-          <span class="pill pill-green" id="registration-status">Registered</span>
+          <div class="status-left">
+            <span class="status-icon">✓</span>
+            <div>
+              <span class="small-label">Registration</span>
+              <p>Your registration is approved</p>
+            </div>
+          </div>
+          <span class="pill pill-green" id="registration-status">Approved</span>
         </div>
 
         <div class="status-card exchange-card">
-          <div class="status-heading"><div class="status-left"><span class="status-icon red-icon">◷</span><span class="small-label">Gift Exchange Status</span></div><span class="pill pill-status" id="exchange-status">Not Started</span></div>
+          <div class="status-heading">
+            <div class="status-left">
+              <span class="status-icon red-icon">◷</span>
+              <span class="small-label">Gift Exchange Status</span>
+            </div>
+            <span class="pill pill-status" id="exchange-status">Waiting</span>
+          </div>
           <div class="progress-steps">
-            <div class="step" id="step-not-started">Balloting Not Started</div>
-            <div class="step" id="step-in-process">Balloting In Process</div>
-            <div class="step" id="step-completed">Completed</div>
+            <div class="step" id="step-not-started">Waiting for pairings</div>
+            <div class="step" id="step-in-process">Ready to reveal</div>
+            <div class="step" id="step-completed">Recipient revealed</div>
           </div>
         </div>
       </section>
 
       <article class="card secret-card">
         <header class="card-heading">
-          <div class="heading-title"><span class="heading-icon">🎁</span><h2>My Secret Santa</h2></div>
+          <div class="heading-title">
+            <span class="heading-icon">🎁</span>
+            <h2>My Secret Santa</h2>
+          </div>
           <span class="pill pill-red" id="pair-status">Not Assigned</span>
         </header>
 
         <div id="pair-placeholder" class="pair-placeholder">
           <div class="gift-illustration">🎄</div>
-          <h3>Your surprise is waiting!</h3>
-          <p>When the exchange is ready, reveal the student you have been paired with.</p>
-          <button type="button" id="reveal-button" class="primary-button reveal-button">Reveal My Secret Santa</button>
+          <h3 id="placeholder-heading">Your surprise is waiting!</h3>
+          <p id="pairing-status">The admin has not generated pairings yet. Check back soon.</p>
+          <button type="button" id="reveal-button" class="primary-button reveal-button" hidden>
+            Reveal My Secret Santa
+          </button>
           <p class="form-help">Your identity stays anonymous to the person you are gifting.</p>
         </div>
 
@@ -61,31 +79,16 @@
             <p class="recipient-name" id="recipient-name"></p>
             <p class="recipient-meta" id="recipient-meta"></p>
           </div>
-          <div class="anonymous-note"><span>◉</span><p>You remain anonymous to <strong id="recipient-first-name"></strong>. Keep your identity a secret until gift day.</p></div>
+          <div class="anonymous-note">
+            <span>◉</span>
+            <p>You remain anonymous to <strong id="recipient-first-name"></strong>. Keep your identity a secret until gift day.</p>
+          </div>
           <div class="preferences-section">
             <h3 id="recipient-preferences-title">Their Gift Preferences</h3>
             <ol id="recipient-preferences" class="preference-list"></ol>
           </div>
-          <footer class="card-footer">
-            <button type="button" id="gift-ready-button" class="primary-button">🎁 <span id="gift-ready-label">Mark Gift Ready</span></button>
-          </footer>
         </div>
         <p id="dashboard-message" class="message" aria-live="polite"></p>
-      </article>
-
-      <article class="card preferences-card">
-        <header class="card-heading">
-          <div class="heading-title"><span class="heading-icon gold-icon">✧</span><h2>My Gift Preferences</h2></div>
-          <button type="button" id="edit-preferences-button" class="text-button">Edit</button>
-        </header>
-        <p class="muted-copy">Shared anonymously with your Secret Santa.</p>
-        <ul id="my-preferences-list" class="my-preferences-list"></ul>
-        <form id="preferences-form" class="form-stack compact-form" hidden>
-          <label>Preference 1<input name="preference1" type="text"></label>
-          <label>Preference 2<input name="preference2" type="text"></label>
-          <label>Preference 3<input name="preference3" type="text"></label>
-          <button type="submit" class="secondary-button">Save Preferences</button>
-        </form>
       </article>
     </main>
   </div>

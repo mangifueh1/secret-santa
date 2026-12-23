@@ -1,82 +1,155 @@
-// Student dashboard behavior.
+import {
+    findUserByMatricule,
+    getLoggedInUser,
+    logOut,
+    revealAssignedStudent,
+    watchStudent
+} from "../database/firebase-database.js";
 
-// This block sends visitors without a student login back to the login page.
-const loggedInMatricule = getLoggedInMatricule();
-if (loggedInMatricule === null) {
-    window.location.href = "../login/index.html";
-}
+const $ = function (id) { return document.getElementById(id); };
+let studentMatricule = "";
+let recipientLoadInProgress = false;
 
-// This block loads the logged-in student.
-const loggedInStudent = findUserByMatricule(loggedInMatricule);
-if (loggedInStudent !== null && loggedInStudent.isAdmin === true) {
-    window.location.href = "../admin/index.html";
-}
+function renderPreferences(preferences) {
+    const list = $("recipient-preferences");
+    list.replaceChildren();
 
-// This block remembers the page elements used by the dashboard.
-const welcomeMessage = document.getElementById("welcomeMessage");
-const pairingMessage = document.getElementById("pairingMessage");
-const revealButton = document.getElementById("revealButton");
-const targetCard = document.getElementById("targetCard");
-const studentLogOutButton = document.getElementById("studentLogOutButton");
-
-// This block draws the welcome and target information.
-if (loggedInStudent !== null) {
-    welcomeMessage.textContent = "Welcome, " + loggedInStudent.name + "! ";
-
-    // This block checks whether pairings exist for this student.
-    if (loggedInStudent.target === "") {
-        pairingMessage.textContent = "Pairings are not ready yet. Check back soon!";
-        revealButton.style.display = "none";
-        targetCard.style.display = "none";
-    } else {
-        pairingMessage.textContent = "";
-
-        // This block shows the target immediately if it was already revealed.
-        if (loggedInStudent.hasRevealed === true) {
-            revealButton.style.display = "none";
-            showTargetName();
-        } else {
-            revealButton.style.display = "block";
-            targetCard.style.display = "none";
-        }
-    }
-}
-
-// This function finds the target's name and shows it in the card.
-function showTargetName() {
-    if (loggedInStudent === null) {
-        return;
-    }
-    const targetUser = findUserByMatricule(loggedInStudent.target);
-    if (targetUser !== null) {
-        targetCard.textContent = "You give a gift to " + targetUser.name + "!";
-        targetCard.style.display = "block";
-    }
-}
-
-// This block reveals the target and removes the reveal button permanently.
-revealButton.addEventListener("click", function () {
-    if (loggedInStudent === null) {
+    if (!preferences || preferences.length === 0) {
+        list.textContent = "No gift preferences were provided.";
         return;
     }
 
-    // This block updates the student and saves that decision.
-    loggedInStudent.hasRevealed = true;
-    const allUsers = getAllUsers();
-    for (let userIndex = 0; userIndex < allUsers.length; userIndex++) {
-        if (allUsers[userIndex].matricule === loggedInStudent.matricule) {
-            allUsers[userIndex].hasRevealed = true;
-        }
-    }
-    saveAllUsers(allUsers);
+    preferences.forEach(function (preference, index) {
+        const item = document.createElement("li");
+        const number = document.createElement("span");
+        const text = document.createElement("span");
+        number.className = "preference-number";
+        text.textContent = preference;
+        number.textContent = String(index + 1);
+        item.append(number, text);
+        list.appendChild(item);
+    });
+}
 
-    // This block hides the button and shows the permanent target card.
-    revealButton.style.display = "none";
-    showTargetName();
+async function renderDashboard(student) {
+    if (!student || student.isAdmin || !student.approved) {
+        await logOut();
+        window.location.href = "../login/index.html";
+        return;
+    }
+
+    $("welcome-name").textContent = `Welcome, ${student.name}!`;
+    $("registration-status").textContent = "Approved";
+
+    const hasPairing = Boolean(student.target);
+    const revealed = Boolean(student.hasRevealed && hasPairing);
+    $("exchange-status").textContent = revealed
+        ? "Recipient Revealed"
+        : hasPairing ? "Pairings Ready" : "Waiting";
+    $("step-in-process").textContent = hasPairing ? "Pairings ready" : "Ready to reveal";
+    document.querySelectorAll(".step").forEach(function (step) {
+        step.classList.toggle("active", step.id === (
+            revealed ? "step-completed" : hasPairing ? "step-in-process" : "step-not-started"
+        ));
+    });
+
+    $("pair-placeholder").hidden = revealed;
+    $("pair-details").hidden = true;
+    $("reveal-button").hidden = !hasPairing || revealed;
+    $("placeholder-heading").textContent = hasPairing
+        ? "Your surprise is ready!"
+        : "Your surprise is waiting!";
+    $("pair-status").textContent = hasPairing ? "Ready to Reveal" : "Not Assigned";
+    $("pair-status").className = hasPairing ? "pill pill-green" : "pill pill-red";
+    $("pairing-status").textContent = hasPairing
+        ? "Your pairing is ready. Reveal your assigned student when you are ready."
+        : "The admin has not generated your pairing yet. Check back soon.";
+
+    if (!revealed || recipientLoadInProgress) {
+        return;
+    }
+    recipientLoadInProgress = true;
+    try {
+        const recipient = await findUserByMatricule(student.target);
+        if (!recipient) {
+            $("dashboard-message").textContent =
+                "Your assignment could not be found. Please contact the admin.";
+            $("pair-placeholder").hidden = false;
+            return;
+        }
+
+        $("pair-placeholder").hidden = true;
+        $("pair-details").hidden = false;
+        $("pair-status").textContent = "Assigned";
+        $("pair-status").className = "pill pill-green";
+        $("recipient-name").textContent = recipient.name;
+        $("recipient-meta").textContent =
+            `Matricule: ${recipient.matricule} · Gender: ${recipient.gender || "Not provided"}`;
+        $("recipient-first-name").textContent = recipient.name;
+        $("recipient-preferences-title").textContent =
+            `${recipient.name.split(" ")[0]}'s Gift Preferences`;
+        renderPreferences(recipient.preferences);
+    } catch (error) {
+        console.error("Could not load the assigned student.", error);
+        $("dashboard-message").textContent =
+            "Your assigned student could not be loaded. Check your connection and try again.";
+    } finally {
+        recipientLoadInProgress = false;
+    }
+}
+
+$("reveal-button").addEventListener("click", async function () {
+    $("dashboard-message").textContent = "";
+    try {
+        const result = await revealAssignedStudent(studentMatricule);
+        if (!result.success) {
+            $("dashboard-message").textContent =
+                "Your assignment is not available yet. Please wait for the admin.";
+            return;
+        }
+        $("dashboard-message").textContent = "Your Secret Santa recipient has been revealed.";
+        await renderDashboard(await getLoggedInUser());
+    } catch (error) {
+        console.error("Could not reveal the assigned student.", error);
+        $("dashboard-message").textContent =
+            "Your assignment could not be revealed. Check your connection and try again.";
+    }
 });
 
-// This block logs the student out.
-studentLogOutButton.addEventListener("click", function () {
-    logOut();
-    window.location.href = "../login/index.html";
+$("logout-button").addEventListener("click", async function () {
+    try {
+        await logOut();
+        window.location.href = "../login/index.html";
+    } catch (error) {
+        console.error("Could not sign out.", error);
+        $("dashboard-message").textContent = "Could not sign out. Please try again.";
+    }
+});
+
+async function startDashboard() {
+    const student = await getLoggedInUser();
+    if (!student || student.isAdmin || !student.approved) {
+        await logOut();
+        window.location.href = "../login/index.html";
+        return;
+    }
+
+    studentMatricule = student.matricule;
+    watchStudent(studentMatricule, function (updatedStudent) {
+        renderDashboard(updatedStudent).catch(function (error) {
+            console.error("Could not refresh the student dashboard.", error);
+            $("dashboard-message").textContent =
+                "Could not refresh your dashboard. Check your connection and try again.";
+        });
+    }, function (error) {
+        console.error("Could not watch the student profile.", error);
+        $("dashboard-message").textContent =
+            "Could not load your account. Check your connection and Firebase permissions.";
+    });
+}
+
+startDashboard().catch(function (error) {
+    console.error("Could not load the student dashboard.", error);
+    $("dashboard-message").textContent =
+        "Could not load your dashboard. Check your Firebase setup and connection.";
 });
