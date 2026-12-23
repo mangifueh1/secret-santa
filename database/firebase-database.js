@@ -279,7 +279,7 @@ function hasValidPairing(student, students) {
     const recipient = students.find(function (candidate) {
         return candidate.matricule === student.target;
     });
-    return Boolean(recipient && recipient.target === student.matricule);
+    return Boolean(recipient);
 }
 
 export async function getPairingStatus() {
@@ -315,11 +315,8 @@ export async function generatePairings() {
     const unpairedStudents = students.filter(function (student) {
         return !hasValidPairing(student, students);
     });
-    if (unpairedStudents.length < 2) {
+    if (unpairedStudents.length < 3) {
         return { success: false, reason: "too-few-students" };
-    }
-    if (unpairedStudents.length % 2 !== 0) {
-        return { success: false, reason: "odd-student-count" };
     }
     if (unpairedStudents.length > 500) {
         return { success: false, reason: "too-many-students" };
@@ -333,15 +330,11 @@ export async function generatePairings() {
     }
 
     const batch = writeBatch(db);
-    for (let index = 0; index < unpairedStudents.length; index += 2) {
-        const firstStudent = unpairedStudents[index];
-        const secondStudent = unpairedStudents[index + 1];
-        batch.update(doc(db, "students", documentIdFor(firstStudent.matricule)), {
-            target: documentIdFor(secondStudent.matricule),
-            hasRevealed: false
-        });
-        batch.update(doc(db, "students", documentIdFor(secondStudent.matricule)), {
-            target: documentIdFor(firstStudent.matricule),
+    for (let index = 0; index < unpairedStudents.length; index++) {
+        const student = unpairedStudents[index];
+        const recipient = unpairedStudents[(index + 1) % unpairedStudents.length];
+        batch.update(doc(db, "students", documentIdFor(student.matricule)), {
+            target: documentIdFor(recipient.matricule),
             hasRevealed: false
         });
     }

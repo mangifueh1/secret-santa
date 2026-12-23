@@ -11,9 +11,10 @@
 - Firestore profiles contain the Firebase UID, name, matricule, approval/admin
   flags, target, reveal state, gender, and gift preferences. The registration
   setting is stored separately in `settings/app`.
-- Admin pairing generation requires closed registration and at least two
-  unpaired approved students in an even count. Pairings are reciprocal, and no
-  one is assigned to themselves.
+- Admin pairing generation requires closed registration and at least three
+  unpaired approved students. Assignments are randomized, each student gets
+  one unique recipient, no one is assigned themselves, and assignments are not
+  reciprocal.
 - New approvals do not clear existing assignments. Later pairing rounds only
   include approved students without an existing pairing.
 

@@ -40,8 +40,9 @@ Every page has its own folder so teammates can edit separate HTML, CSS, and Java
 1. A student signs up with a name, matricule, and PIN.
 2. The signup is saved with `approved: false`.
 3. The admin logs in and approves the student.
-4. The admin closes registration and generates reciprocal pairings for an even
-   group of at least two approved students without an existing pairing.
+4. The admin closes registration and generates randomized assignments for at
+   least three approved students without an existing assignment. No student is
+   assigned themselves, and assignments are not reciprocal.
    Reopening registration allows another group to sign up without changing
    existing pairings.
 5. The student logs in and presses the reveal button.
@@ -165,8 +166,8 @@ if (foundUser === null) {
 - `login/script.js` finds the matricule, checks the PIN and approval status, remembers the login, and redirects.
 - `dashboard/script.js` checks login status, shows pairing status, reveals the assigned student and their preferences, and logs out.
 - `admin/script.js` protects the admin page, lists pending users, approves
-  them, controls registration, and generates reciprocal pairings only when
-  registration is closed and the unpaired approved-student count is even.
+  them, controls registration, and generates randomized assignments only when
+  registration is closed and at least three students are unpaired.
 
 ## 8. Firebase database module
 

@@ -208,19 +208,15 @@ if (!loggedInUser || !loggedInUser.isAdmin) {
                 "Close registration before generating pairings.";
         } else if (status.unpairedStudentCount === 0 && status.pairedStudentCount > 0) {
             $("pairingStatus").textContent = "All approved students are paired.";
-        } else if (status.unpairedStudentCount < 2) {
+        } else if (status.unpairedStudentCount < 3) {
             $("pairingStatus").textContent =
-                "At least two approved students without pairings are needed.";
-        } else if (status.unpairedStudentCount % 2 !== 0) {
-            $("pairingStatus").textContent =
-                `Pairings need an even number of unpaired students (${status.unpairedStudentCount} now).`;
+                "At least three approved students without pairings are needed.";
         } else {
             $("pairingStatus").textContent =
                 `Ready to pair ${status.unpairedStudentCount} approved students. Existing pairings will stay unchanged.`;
         }
         generatePairingsButton.disabled = registrationOpen ||
-            status.unpairedStudentCount < 2 ||
-            status.unpairedStudentCount % 2 !== 0;
+            status.unpairedStudentCount < 3;
     }
 
     async function renderAdmin(users) {
@@ -428,8 +424,7 @@ if (!loggedInUser || !loggedInUser.isAdmin) {
             const messages = {
                 "admin-required": "Only an admin can change registration or generate pairings.",
                 "registration-open": "Close registration before generating pairings.",
-                "odd-student-count": "The number of approved students without pairings must be even.",
-                "too-few-students": "At least two approved students without pairings are required.",
+                "too-few-students": "At least three approved students without pairings are required.",
                 "too-many-students": "Pairings cannot be generated for more than 500 students at once.",
                 "approval-failed": "This student could not be approved. Refresh the page and try again."
             };

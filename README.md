@@ -3,7 +3,7 @@
 A browser-based Secret Santa app for a class gift exchange. Students register
 with a matricule and four-digit PIN, wait for admin approval, and reveal their
 assigned recipient and that recipient's gift preferences. The admin approves
-students, controls registration, and generates reciprocal pairings.
+students, controls registration, and generates randomized Secret Santa assignments.
 
 **Live site:** [secret-santa-tau-three.vercel.app](https://secret-santa-tau-three.vercel.app/)
 
@@ -58,8 +58,9 @@ accounts or use this setup for sensitive data.
 1. A student creates an account while registration is open.
 2. The admin approves pending students and closes registration when signups
    should stop.
-3. The admin generates reciprocal pairings for an even group of at least two
-   approved students without an existing pairing.
+3. The admin generates randomized assignments for at least three approved
+   students without an existing assignment. No one is assigned themselves,
+   and assignments are not reciprocal.
 4. A student logs in, waits for pairings if needed, and reveals their assigned
    recipient and that student's preferences.
 5. The admin can reopen registration for another group without changing
