@@ -33,6 +33,11 @@ document.querySelectorAll(".show-pin").forEach(function (button) {
 signupForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
+    const submitButton = signupForm.querySelector('button[type="submit"]');
+    if (submitButton.disabled) {
+        return;
+    }
+
     const name = document.getElementById("fullName").value.trim();
     const matricule = document.getElementById("matricule").value.toUpperCase().replace(/\s/g, "");
     const gender = document.getElementById("gender").value;
@@ -57,6 +62,10 @@ signupForm.addEventListener("submit", async function (event) {
         return;
     }
 
+    const originalLabel = submitButton.textContent;
+    submitButton.disabled = true;
+    submitButton.setAttribute("aria-busy", "true");
+    submitButton.textContent = "Creating account...";
     try {
         const registration = await registerStudent({
             name: name,
@@ -83,6 +92,10 @@ signupForm.addEventListener("submit", async function (event) {
     } catch (error) {
         console.error("Student registration failed.", error);
         alert("Registration could not be completed. Check your connection and Firebase setup, then try again.");
+    } finally {
+        submitButton.disabled = false;
+        submitButton.removeAttribute("aria-busy");
+        submitButton.textContent = originalLabel;
     }
 });
 

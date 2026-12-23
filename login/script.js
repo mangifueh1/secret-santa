@@ -61,6 +61,11 @@ loginForm.addEventListener("submit", async function (event) {
         return;
     }
 
+    const submitButton = loginForm.querySelector('button[type="submit"]');
+    const originalLabel = submitButton.textContent;
+    submitButton.disabled = true;
+    submitButton.setAttribute("aria-busy", "true");
+    submitButton.textContent = "Signing in...";
     try {
         await logOut();
         const result = await authenticateUser(matricule, pin);
@@ -85,6 +90,10 @@ loginForm.addEventListener("submit", async function (event) {
         console.error("Login failed.", error);
         loginMessage.textContent =
             "Login could not be completed. Check your connection and Firebase setup, then try again.";
+    } finally {
+        submitButton.disabled = false;
+        submitButton.removeAttribute("aria-busy");
+        submitButton.textContent = originalLabel;
     }
 });
 

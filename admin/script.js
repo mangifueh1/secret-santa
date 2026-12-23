@@ -32,15 +32,23 @@ if (!loggedInUser || !loggedInUser.isAdmin) {
     let swipeStart = null;
     let pendingAction = null;
     let successMessage = "";
+    let actionInProgress = false;
+    let actionButton = null;
+    let actionButtonLabel = "";
+    let actionWorkingLabel = "Working...";
 
     $("adminName").textContent = loggedInUser.name;
 
-    function showConfirmation(title, message, confirmLabel, action, successFeedback) {
+    function showConfirmation(title, message, confirmLabel, action, successFeedback,
+        workingLabel, relatedButton) {
         $("dialogTitle").textContent = title;
         $("dialogMessage").textContent = message;
         $("confirmDialogButton").textContent = confirmLabel;
         pendingAction = action;
         successMessage = successFeedback;
+        actionWorkingLabel = workingLabel || "Working...";
+        actionButton = relatedButton || null;
+        actionButtonLabel = actionButton ? actionButton.textContent : "";
         actionDialog.showModal();
         $("cancelDialogButton").focus();
     }
@@ -75,7 +83,9 @@ if (!loggedInUser || !loggedInUser.isAdmin) {
                             reason: approvedSuccessfully ? "" : "approval-failed"
                         };
                     },
-                    `${user.name} has been approved.`
+                    `${user.name} has been approved.`,
+                    "Approving...",
+                    approveButton
                 );
             });
             row.appendChild(approveButton);
@@ -220,35 +230,74 @@ if (!loggedInUser || !loggedInUser.isAdmin) {
     }
 
     registrationToggle.addEventListener("click", async function () {
-        const open = await isRegistrationOpen();
-        if (open) {
-            showConfirmation(
-                "Close student registration?",
-                "Students will no longer be able to sign up. You can reopen registration later for another group.",
-                "Close registration",
-                function () { return setRegistrationOpen(false); },
-                "Registration closed."
-            );
-        } else {
-            showConfirmation(
-                "Reopen student registration?",
-                "Students will be able to sign up again. Existing pairings will not be changed.",
-                "Reopen registration",
-                function () { return setRegistrationOpen(true); },
-                "Registration reopened."
-            );
+        if (registrationToggle.disabled) {
+            return;
+        }
+        registrationToggle.disabled = true;
+        registrationToggle.setAttribute("aria-busy", "true");
+        try {
+            const open = await isRegistrationOpen();
+            if (open) {
+                showConfirmation(
+                    "Close student registration?",
+                    "Students will no longer be able to sign up. You can reopen registration later for another group.",
+                    "Close registration",
+                    function () { return setRegistrationOpen(false); },
+                    "Registration closed.",
+                    "Updating..."
+                );
+            } else {
+                showConfirmation(
+                    "Reopen student registration?",
+                    "Students will be able to sign up again. Existing pairings will not be changed.",
+                    "Reopen registration",
+                    function () { return setRegistrationOpen(true); },
+                    "Registration reopened.",
+                    "Updating..."
+                );
+            }
+        } catch (error) {
+            console.error("Could not check the registration status.", error);
+            $("pairingMessage").textContent =
+                "Could not check registration status. Check your connection and try again.";
+        } finally {
+            registrationToggle.disabled = false;
+            registrationToggle.removeAttribute("aria-busy");
         }
     });
 
     generatePairingsButton.addEventListener("click", async function () {
-        const status = await getPairingStatus();
-        showConfirmation(
-            "Generate Secret Santa pairings?",
-            `This will pair ${status.unpairedStudentCount} approved students who do not have a pairing yet. Existing pairings will remain unchanged.`,
-            "Generate pairings",
-            generatePairings,
-            "Pairings generated successfully."
-        );
+        if (generatePairingsButton.disabled) {
+            return;
+        }
+        generatePairingsButton.disabled = true;
+        generatePairingsButton.setAttribute("aria-busy", "true");
+        generatePairingsButton.textContent = "Checking...";
+        try {
+            const status = await getPairingStatus();
+            showConfirmation(
+                "Generate Secret Santa pairings?",
+                `This will pair ${status.unpairedStudentCount} approved students who do not have a pairing yet. Existing pairings will remain unchanged.`,
+                "Generate pairings",
+                generatePairings,
+                "Pairings generated successfully.",
+                "Generating..."
+            );
+        } catch (error) {
+            console.error("Could not check pairing status.", error);
+            $("pairingMessage").textContent =
+                "Could not check pairing status. Check your connection and try again.";
+        } finally {
+            generatePairingsButton.removeAttribute("aria-busy");
+            generatePairingsButton.textContent = "Generate pairings";
+            try {
+                await renderPairingStatus();
+            } catch (error) {
+                console.error("Could not refresh pairing status.", error);
+                $("pairingMessage").textContent =
+                    "Could not refresh pairing status. Check your connection and try again.";
+            }
+        }
     });
 
     pendingTab.addEventListener("click", function () {
@@ -334,10 +383,22 @@ if (!loggedInUser || !loggedInUser.isAdmin) {
     });
 
     $("confirmDialogButton").addEventListener("click", async function () {
-        if (!pendingAction) {
+        if (!pendingAction || actionInProgress) {
             return;
         }
+        actionInProgress = true;
         const action = pendingAction;
+        const confirmButton = $("confirmDialogButton");
+        const cancelButton = $("cancelDialogButton");
+        confirmButton.disabled = true;
+        confirmButton.setAttribute("aria-busy", "true");
+        confirmButton.textContent = actionWorkingLabel;
+        cancelButton.disabled = true;
+        if (actionButton) {
+            actionButton.disabled = true;
+            actionButton.setAttribute("aria-busy", "true");
+            actionButton.textContent = actionWorkingLabel;
+        }
         let result;
         try {
             result = await action();
@@ -345,8 +406,19 @@ if (!loggedInUser || !loggedInUser.isAdmin) {
             console.error("Firebase admin action failed.", error);
             $("pairingMessage").textContent =
                 "The action failed. Check your connection and Firebase permissions, then try again.";
+            pendingAction = null;
             actionDialog.close();
             successMessage = "";
+            if (actionButton && actionButton.isConnected) {
+                actionButton.disabled = false;
+                actionButton.removeAttribute("aria-busy");
+                actionButton.textContent = actionButtonLabel;
+            }
+            actionButton = null;
+            actionInProgress = false;
+            confirmButton.disabled = false;
+            confirmButton.removeAttribute("aria-busy");
+            cancelButton.disabled = false;
             await renderAdmin();
             return;
         }
@@ -358,6 +430,7 @@ if (!loggedInUser || !loggedInUser.isAdmin) {
                 "registration-open": "Close registration before generating pairings.",
                 "odd-student-count": "The number of approved students without pairings must be even.",
                 "too-few-students": "At least two approved students without pairings are required.",
+                "too-many-students": "Pairings cannot be generated for more than 500 students at once.",
                 "approval-failed": "This student could not be approved. Refresh the page and try again."
             };
             $("pairingMessage").textContent =
@@ -366,17 +439,52 @@ if (!loggedInUser || !loggedInUser.isAdmin) {
             $("pairingMessage").textContent = successMessage;
         }
         successMessage = "";
+        if (actionButton && actionButton.isConnected) {
+            actionButton.disabled = false;
+            actionButton.removeAttribute("aria-busy");
+            actionButton.textContent = actionButtonLabel;
+        }
+        actionButton = null;
+        actionInProgress = false;
+        confirmButton.disabled = false;
+        confirmButton.removeAttribute("aria-busy");
+        cancelButton.disabled = false;
         await renderAdmin();
     });
 
     $("cancelDialogButton").addEventListener("click", function () {
+        if (actionInProgress) {
+            return;
+        }
         pendingAction = null;
+        actionButton = null;
         actionDialog.close();
     });
 
+    actionDialog.addEventListener("cancel", function (event) {
+        if (actionInProgress) {
+            event.preventDefault();
+            return;
+        }
+        pendingAction = null;
+        actionButton = null;
+    });
+
     $("adminLogOutButton").addEventListener("click", async function () {
-        await logOut();
-        window.location.href = "../login/index.html";
+        const button = $("adminLogOutButton");
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        button.querySelector("span").textContent = "Logging out...";
+        try {
+            await logOut();
+            window.location.href = "../login/index.html";
+        } catch (error) {
+            console.error("Could not sign out.", error);
+            button.disabled = false;
+            button.removeAttribute("aria-busy");
+            button.querySelector("span").textContent = "Log out";
+            $("pairingMessage").textContent = "Could not sign out. Please try again.";
+        }
     });
 
     window.setInterval(function () {

@@ -99,6 +99,11 @@ async function renderDashboard(student) {
 }
 
 $("reveal-button").addEventListener("click", async function () {
+    const button = $("reveal-button");
+    const originalLabel = button.textContent;
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    button.textContent = "Revealing...";
     $("dashboard-message").textContent = "";
     try {
         const result = await revealAssignedStudent(studentMatricule);
@@ -113,15 +118,28 @@ $("reveal-button").addEventListener("click", async function () {
         console.error("Could not reveal the assigned student.", error);
         $("dashboard-message").textContent =
             "Your assignment could not be revealed. Check your connection and try again.";
+    } finally {
+        if (button.isConnected) {
+            button.disabled = false;
+            button.removeAttribute("aria-busy");
+            button.textContent = originalLabel;
+        }
     }
 });
 
 $("logout-button").addEventListener("click", async function () {
+    const button = $("logout-button");
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    button.querySelector("span").textContent = "Logging out...";
     try {
         await logOut();
         window.location.href = "../login/index.html";
     } catch (error) {
         console.error("Could not sign out.", error);
+        button.disabled = false;
+        button.removeAttribute("aria-busy");
+        button.querySelector("span").textContent = "Logout";
         $("dashboard-message").textContent = "Could not sign out. Please try again.";
     }
 });
